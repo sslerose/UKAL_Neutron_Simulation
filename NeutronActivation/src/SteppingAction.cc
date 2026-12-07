@@ -49,8 +49,7 @@ SteppingAction::SteppingAction(DetectorConstruction* det, EventAction* event)
 
 void SteppingAction::UserSteppingAction(const G4Step* aStep)
 {
-  // count processes
-  //
+  // Count processes
   const G4StepPoint* endPoint = aStep->GetPostStepPoint();
   const G4VProcess* process = endPoint->GetProcessDefinedStep();
   Run* run = static_cast<Run*>(G4RunManager::GetRunManager()->GetNonConstCurrentRun());

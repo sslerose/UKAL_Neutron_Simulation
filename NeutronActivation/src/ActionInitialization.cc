@@ -84,9 +84,6 @@ void ActionInitialization::BuildForMaster() const
 {
   RunAction* runAction = new RunAction(fDetector, nullptr);
   SetUserAction(runAction);
-  
-  // Print initial generator configuration from master thread
-  G4cout << "\n*** Primary Generator initialized on master thread ***" << G4endl;
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

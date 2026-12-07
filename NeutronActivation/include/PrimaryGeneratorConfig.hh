@@ -104,7 +104,7 @@ class PrimaryGeneratorConfig
     G4double GetExposureTime() const;
 
     //========================================================================//
-    // Information methods - safe to call from any thread
+    // Information methods
     //========================================================================//
     void PrintParameters() const;
     
@@ -131,7 +131,7 @@ class PrimaryGeneratorConfig
     G4double fBeamEnergy;      // keV
     G4double fBeamSigma;       // keV
     G4String fTargetMaterial;
-    G4double fTargetThickness; // micrometers
+    G4double fTargetThickness; // um
     G4double fGunEnergy;       // Geant4 internal units (MeV)
     G4double fTimeExposure;    // seconds
 

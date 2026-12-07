@@ -83,13 +83,12 @@ void EventAction::BeginOfEventAction(const G4Event* event) {}
 DetectorHitsCollection* EventAction::GetHitsCollection(G4int hcID, const G4Event* event) const
 {
   // Retrieve hits collection of given collection ID (sensitive detector) for given event
-  auto hitsCollection = static_cast<DetectorHitsCollection*>(
-    event->GetHCofThisEvent()->GetHC(hcID));
+  auto hitsCollection = static_cast<DetectorHitsCollection*>(event->GetHCofThisEvent()->GetHC(hcID));
 
   if (!hitsCollection) {
     G4ExceptionDescription msg;
     msg << "Cannot access hits collection ID " << hcID << " for current event." << G4endl;
-    G4Exception("EventAction::GetHitsCollection()", "NeutronTOF001", EventMustBeAborted, msg);
+    G4Exception("EventAction::GetHitsCollection()", "NeutronAct001", EventMustBeAborted, msg);
     return nullptr;
   }
 

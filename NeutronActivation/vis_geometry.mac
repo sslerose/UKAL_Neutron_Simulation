@@ -1,0 +1,23 @@
+# Reapplied after every geometry rebuild: new logical volumes carry no vis attributes
+/vis/viewer/set/autoRefresh false
+/vis/verbose errors
+
+# Make the "World" and "AssemblyMother" box invisible
+/vis/geometry/set/visibility World 0 false
+/vis/geometry/set/visibility AssemblyMother 0 false
+/vis/geometry/set/visibility InnerAssembly 0 false
+/vis/geometry/set/visibility AbsorberAssembly 0 false
+
+# Add color to volumes (depth, r, g, b, alpha)
+/vis/geometry/set/colour Holder 0 0.45 0.25 0 0.25
+/vis/geometry/set/colour Can 0 0 0 1 0.25
+/vis/geometry/set/colour CanCap 0 0 0 1 0.25
+/vis/geometry/set/colour Rubber 0 1 1 0 0.25
+/vis/geometry/set/colour Teflon 0 1 0 0 0.25
+/vis/geometry/set/colour Detector 0 0 1 1 0.5
+/vis/geometry/set/colour PMT 0 0 1 0 0.25
+/vis/geometry/set/colour GoldFrontFoil 0 1 0.8 0 0.5
+/vis/geometry/set/colour GoldBackFoil 0 1 0.8 0 0.5
+
+/vis/viewer/set/autoRefresh true
+/vis/verbose warnings

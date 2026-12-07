@@ -1,0 +1,39 @@
+# One-time scene and viewer setup
+
+# Disable auto refresh
+/vis/viewer/set/autoRefresh false
+/vis/verbose errors
+
+# Draw geometry
+/vis/drawVolume
+
+# Set camera position (view from side)
+/vis/viewer/set/viewpointVector 1 1 1
+/vis/viewer/set/lightsVector -1 0 0
+
+# Set zoom and style
+/vis/viewer/set/style surface
+/vis/viewer/set/auxiliaryEdge true
+/vis/viewer/set/lineSegmentsPerCircle 100
+/vis/viewer/set/background white
+
+# Draw coordinate axes (5 cm length)
+/vis/scene/add/axes 0 0 0 5 cm
+
+# Particle trajectories
+/vis/scene/add/trajectories smooth
+/vis/modeling/trajectories/create/drawByParticleID
+/vis/modeling/trajectories/drawByParticleID-0/set neutron green
+/vis/modeling/trajectories/drawByParticleID-0/default/setDrawStepPts false
+/vis/modeling/trajectories/drawByParticleID-0/default/setStepPtsSize 6
+
+# Draw hits at end of event
+/vis/scene/add/hits
+
+# Superimpose all events from a given run
+/vis/scene/endOfEventAction accumulate
+
+# Re-establish auto refreshing
+/vis/viewer/set/autoRefresh true
+/vis/verbose warnings
+/hits/verbose 2

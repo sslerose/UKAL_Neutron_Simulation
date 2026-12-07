@@ -49,6 +49,8 @@ target_link_libraries(NeutronActivation ${ROOT_LIBRARIES} ${Geant4_LIBRARIES})
 # Copy visualization and analysis scripts into build/
 set(NeutronActivation_VIS_ANALYSIS_SCRIPTS
   vis.mac
+  vis_geometry.mac
+  vis_scene.mac
   vis_export.mac
   vis_preview.mac
   AnalyzeAct.C

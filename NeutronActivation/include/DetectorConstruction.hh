@@ -55,12 +55,18 @@
 #include "G4Tubs.hh"
 #include "G4RotationMatrix.hh"
 #include "globals.hh"
-#include "Constants.hh"
+#include "G4SystemOfUnits.hh"
+// #include "Constants.hh"
 
 class G4LogicalVolume;
 class G4VPhysicalVolume;
 class G4Material;
 class DetectorMessenger;
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+// Absorber stack geometry: planar discs or spherical caps centred on the source
+enum class AbsorberShape { kFlat, kConcave };
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
@@ -83,6 +89,7 @@ class DetectorConstruction : public G4VUserDetectorConstruction
     void SetAbsorberThickness(G4double);
     void SetAbsorberRadius(G4double);
     void SetAbsorberDistance(G4double);
+    void SetAbsorberShape(const G4String&);
 
     // Getters
     const G4VPhysicalVolume* GetWorld() const { return fWorldPV; }
@@ -96,6 +103,9 @@ class DetectorConstruction : public G4VUserDetectorConstruction
     G4double GetAbsorberDistance() const { return fAbsorberAssemblyDistance; }
     G4double GetAbsorberThickness() const { return fAbsorberThickness; }
     G4double GetAbsorberRadius() const { return fAbsorberRadius; }
+    AbsorberShape GetAbsorberShape() const { return fAbsorberShape; }
+    G4String GetAbsorberShapeName() const
+    { return fAbsorberShape == AbsorberShape::kConcave ? "concave" : "flat"; }
     G4Material* GetDetectorMaterial() const { return fLi6GlassMaterial; }
     G4Material* GetAbsorberMaterial() const { return fAbsorberMaterial; }
 
@@ -189,12 +199,6 @@ class DetectorConstruction : public G4VUserDetectorConstruction
     // Absorber volumes
     //========================================================================//
 
-    // Solids
-    G4Tubs* fAbsorberAssemblyTube = nullptr;
-    G4Tubs* fGoldFrontTube = nullptr;
-    G4Tubs* fGoldBackTube = nullptr;
-    G4Tubs* fAbsorberTube = nullptr;
-    
     // Physical volumes
     G4VPhysicalVolume* fAbsorberAssemblyPV = nullptr;
     G4VPhysicalVolume* fGoldFrontPV = nullptr;
@@ -212,16 +216,18 @@ class DetectorConstruction : public G4VUserDetectorConstruction
     // Absorber parameters
     //========================================================================//
 
+    // Stack geometry (replaceable by macro)
+    AbsorberShape fAbsorberShape = AbsorberShape::kFlat;
+
     // Gold foil
     G4double fGoldThickness = 0.01 * mm;  // Thickness of gold foil
 
     // Absorber
     G4double fAbsorberThickness = 0.03 * mm;  // Thickness of absorber
-    G4double fAbsorberRadius = 18.0 * mm / 2; // Radius of absorber (cylindrical)
+    G4double fAbsorberRadius = 18.0 * mm / 2; // Radius of flat absorber (sets half-angle of concave absorber)
 
     // Absorber assembly (includes gold foils)
     G4double fAbsorberAssemblyDistance = 5.0 * mm;  // Distance from target to absorber assembly face
-    G4double fAbsorberAssemblyDisplacement = 0.; // Displacement of absorber assembly from origin (front face at fAbsorberAssemblyDistance)
 
     // Materials
     G4Material* fGoldMaterial = nullptr;
@@ -231,6 +237,8 @@ class DetectorConstruction : public G4VUserDetectorConstruction
   private:
     void DefineMaterials();
     G4VPhysicalVolume* ConstructVolumes();
+    void ConstructAbsorber();
+    void RebuildGeometry();
 };
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

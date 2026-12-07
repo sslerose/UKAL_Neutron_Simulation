@@ -71,7 +71,7 @@ PrimaryGeneratorConfig* PrimaryGeneratorConfig::Instance()
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 PrimaryGeneratorConfig::PrimaryGeneratorConfig()
-  : fUseSimLiT(true),            // Default: SimLiT disabled (matches your current code)
+  : fUseSimLiT(true),            // Default: SimLiT enabled
     fBeamEnergy(1912.0),         // keV
     fBeamSigma(10.0),            // keV
     fTargetMaterial("LiF"),
@@ -260,21 +260,21 @@ void PrimaryGeneratorConfig::PrintParameters() const
   G4cout << "============================================================" << G4endl;
   
   if (fUseSimLiT) {
-    G4cout << "Source mode:      SimLiT 7Li(p,n)7Be" << G4endl;
+    G4cout << "Source mode: SimLiT 7Li(p,n)7Be" << G4endl;
     G4cout << "  Proton beam:" << G4endl;
-    G4cout << "    Energy:         " << fBeamEnergy << " keV" << G4endl;
-    G4cout << "    Sigma:          " << fBeamSigma << " keV" << G4endl;
+    G4cout << "    Energy:     " << fBeamEnergy << " keV" << G4endl;
+    G4cout << "    Sigma:      " << fBeamSigma << " keV" << G4endl;
     G4cout << "  Target:" << G4endl;
-    G4cout << "    Material:       " << fTargetMaterial << G4endl;
-    G4cout << "    Thickness:      " << fTargetThickness << " um" << G4endl;
+    G4cout << "    Material:   " << fTargetMaterial << G4endl;
+    G4cout << "    Thickness:  " << fTargetThickness << " um" << G4endl;
     G4cout << "  Reaction threshold: 1880.4 keV" << G4endl;
   }
   else {
-    G4cout << "Source mode:      Simple particle gun" << G4endl;
-    G4cout << "  Particle:         neutron" << G4endl;
-    G4cout << "  Energy:           " << G4BestUnit(fGunEnergy, "Energy") << G4endl;
+    G4cout << "Source mode: Particle gun" << G4endl;
+    G4cout << "  Particle:     neutron" << G4endl;
+    G4cout << "  Energy:       " << G4BestUnit(fGunEnergy, "Energy") << G4endl;
   }
-  G4cout << "\nExposure time:    " << G4BestUnit(fTimeExposure, "Time") << G4endl;
+  G4cout << "\nExposure time:  " << G4BestUnit(fTimeExposure, "Time") << G4endl;
   G4cout << G4endl;
 }
 

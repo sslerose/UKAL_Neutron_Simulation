@@ -52,10 +52,10 @@
 #include "G4eIonisation.hh"
 #include "G4eMultipleScattering.hh"
 #include "G4eplusAnnihilation.hh"
-#include "G4hBremsstrahlung.hh"
+// #include "G4hBremsstrahlung.hh"
 #include "G4hIonisation.hh"
 #include "G4hMultipleScattering.hh"
-#include "G4hPairProduction.hh"
+// #include "G4hPairProduction.hh"
 #include "G4ionIonisation.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

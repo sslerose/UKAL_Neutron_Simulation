@@ -153,13 +153,13 @@ PrimaryGeneratorMessenger::PrimaryGeneratorMessenger()
   // Time exposure for event time randomization
   //========================================================================//
   fExposureTimeCmd = new G4UIcmdWithADoubleAndUnit("/neutronAct/gun/exposureTime", this);
-  fExposureTimeCmd->SetGuidance("Set time exposure for event time randomization.");
+  fExposureTimeCmd->SetGuidance("Set exposure time for event time randomization.");
   fExposureTimeCmd->SetGuidance("  Randomizes event time within [0, exposureTime] to simulate continuous beam.");
   fExposureTimeCmd->SetParameterName("exposureTime", false);
-  fExposureTimeCmd->SetRange("exposureTime >= 0");
+  fExposureTimeCmd->SetRange("exposureTime > 0");
   fExposureTimeCmd->SetUnitCategory("Time");
   fExposureTimeCmd->SetDefaultUnit("s");
-  fExposureTimeCmd->SetDefaultValue(0.0);
+  fExposureTimeCmd->SetDefaultValue(1.0);
   fExposureTimeCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
 
   //========================================================================//

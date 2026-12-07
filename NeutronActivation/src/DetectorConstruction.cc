@@ -53,7 +53,10 @@
 #include "Constants.hh"
 
 #include "G4Box.hh"
+#include "G4Sphere.hh"
 #include "G4Tubs.hh"
+#include "G4VSolid.hh"
+#include "G4ThreeVector.hh"
 #include "G4RotationMatrix.hh"
 #include "G4GeometryManager.hh"
 #include "G4LogicalVolume.hh"
@@ -67,8 +70,11 @@
 #include "G4SystemOfUnits.hh"
 #include "G4UnitsTable.hh"
 #include "G4VisManager.hh"
+#include "G4StateManager.hh"
 #include "G4SDManager.hh"
 #include "G4UImanager.hh"
+
+#include <cmath>
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
@@ -516,106 +522,103 @@ G4VPhysicalVolume* DetectorConstruction::ConstructVolumes()
 
 
   //========================================================================//
-  // Absorber geometry (cylindrical)
+  // Absorber geometry (flat or concave)
   //========================================================================//
 
+  ConstructAbsorber();
+
+  // Return the root volume
+  return fWorldPV;
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+//------------------------------------------------------------------------//
+// Construct absorber stack (gold foil, absorber, gold foil)
+//   flat    : planar discs, front face at fAbsorberAssemblyDistance
+//   concave : spherical caps centred on the source (origin), with the same
+//             on-axis distance and front-face solid angle as the flat stack
+//------------------------------------------------------------------------//
+void DetectorConstruction::ConstructAbsorber()
+{
+  const G4bool concave = (fAbsorberShape == AbsorberShape::kConcave);
+
+  const G4double d = fAbsorberAssemblyDistance;  // Source to stack front face
+  const G4double a = fAbsorberRadius;            // Flat disc radius
+  const G4double stackThickness = fAbsorberThickness + 2 * fGoldThickness;
+  const G4double thetaMax = std::atan2(a, d);    // Cap half-angle
+  const G4double startPhi = fStartAngle;
+  const G4double deltaPhi = fEndAngle - fStartAngle;
+
+  // Create solid for a layer
+  // zFront, zBack: depth of layer faces measured from the stack front face
+  auto makeSolid = [&](const G4String& name, G4double zFront, G4double zBack) -> G4VSolid* {
+    if (concave) {
+      return new G4Sphere(name, d + zFront, d + zBack, startPhi, deltaPhi, 0., thetaMax);
+    }
+    return new G4Tubs(name, 0., a, (zBack - zFront) / 2, startPhi, deltaPhi);
+  };
+
   // Absorber assembly volume
+  // Spherical shells are already centred on the source and need no displacement
+  const G4ThreeVector assemblyPosition = concave ? G4ThreeVector() : G4ThreeVector(0, 0, d + stackThickness / 2);
 
-  // Length of absorber assembly (absorber + 2 gold foils)
-  G4double absorberAssemblyThickness = fAbsorberThickness + 2 * fGoldThickness;
-
-  // Displacement of absorber assembly from origin (front face at fAbsorberAssemblyDistance)
-  fAbsorberAssemblyDisplacement = fAbsorberAssemblyDistance + absorberAssemblyThickness / 2;
-
-  fAbsorberAssemblyTube = new G4Tubs("AbsorberAssembly",
-                                            0.0,
-                                            fAbsorberRadius,
-                                            absorberAssemblyThickness / 2,
-                                            fStartAngle,
-                                            fEndAngle);
-
-  fAbsorberAssemblyLV = new G4LogicalVolume(fAbsorberAssemblyTube,
+  fAbsorberAssemblyLV = new G4LogicalVolume(makeSolid("AbsorberAssembly", 0., stackThickness),
                                             fWorldMaterial,
                                             "AbsorberAssembly");
 
   fAbsorberAssemblyPV = new G4PVPlacement(0,
-                                          G4ThreeVector(0, 0, fAbsorberAssemblyDisplacement),
+                                          assemblyPosition,
                                           fAbsorberAssemblyLV,
                                           "AbsorberAssembly",
                                           fWorldLV,
                                           false,
-                                          0);
+                                          0,
+                                          true);  // check overlaps
 
+  // Create a layer and place it inside the absorber assembly
+  auto placeLayer = [&](const G4String& name, G4Material* material, G4double zFront, G4double zBack,
+                                  G4LogicalVolume*& layerLV, G4VPhysicalVolume*& layerPV)
+  {
+    const G4ThreeVector position = concave ? G4ThreeVector() : G4ThreeVector(0, 0, (zFront + zBack - stackThickness) / 2);
 
-  // Gold foil (front)
+    layerLV = new G4LogicalVolume(makeSolid(name, zFront, zBack), material, name);
+    layerPV = new G4PVPlacement(0, position, layerLV, name, fAbsorberAssemblyLV, false, 0, true);
+  };
 
-  G4double goldDisplacement = (fAbsorberThickness + fGoldThickness) / 2; // Displacement of gold foil from absorber assembly center
+  // Depths of the absorber faces from the stack front face
+  const G4double zAbsorberFront = fGoldThickness;
+  const G4double zAbsorberBack = fGoldThickness + fAbsorberThickness;
 
-  fGoldFrontTube = new G4Tubs("GoldFrontFoil",
-                              0.0,
-                              fAbsorberRadius,
-                              fGoldThickness / 2,
-                              fStartAngle,
-                              fEndAngle);
+  placeLayer("GoldFrontFoil", fGoldMaterial, 0., zAbsorberFront, fGoldFrontLV, fGoldFrontPV);
+  placeLayer("Absorber", fAbsorberMaterial, zAbsorberFront, zAbsorberBack, fAbsorberLV, fAbsorberPV);
+  placeLayer("GoldBackFoil", fGoldMaterial, zAbsorberBack, stackThickness, fGoldBackLV, fGoldBackPV);
+}
 
-  fGoldFrontLV = new G4LogicalVolume(fGoldFrontTube,
-                                     fGoldMaterial,
-                                     "GoldFrontFoil");
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-  fGoldFrontPV = new G4PVPlacement(0,
-                                   G4ThreeVector(0, 0, -goldDisplacement),
-                                   fGoldFrontLV,
-                                   "GoldFrontFoil",
-                                   fAbsorberAssemblyLV,
-                                   false,
-                                   0);
+//------------------------------------------------------------------------//
+// Request geometry reconstruction at next run initialization
+//------------------------------------------------------------------------//
+void DetectorConstruction::RebuildGeometry()
+{
+  // Nothing to rebuild before initialization (Construct() will use the stored values)
+  if (!fWorldPV) return;
 
+  G4RunManager::GetRunManager()->ReinitializeGeometry();
 
-  // Gold foil (back)
+  // Only in Idle state, and only when a viewer is active
+  if (G4StateManager::GetStateManager()->GetCurrentState() != G4State_Idle) return;
+  if (!G4VVisManager::GetConcreteInstance()) return;
 
-  fGoldBackTube = new G4Tubs("GoldBackFoil",
-                             0.0,
-                             fAbsorberRadius,
-                             fGoldThickness / 2,
-                             fStartAngle,
-                             fEndAngle);
-
-  fGoldBackLV = new G4LogicalVolume(fGoldBackTube,
-                                    fGoldMaterial,
-                                    "GoldBackFoil");
-
-  fGoldBackPV = new G4PVPlacement(0,
-                                  G4ThreeVector(0, 0, goldDisplacement),
-                                  fGoldBackLV,
-                                  "GoldBackFoil",
-                                  fAbsorberAssemblyLV,
-                                  false,
-                                  0);
-
-
-  // Absorber
-
-  fAbsorberTube = new G4Tubs("Absorber",
-                             0.0,
-                             fAbsorberRadius,
-                             fAbsorberThickness / 2,
-                             fStartAngle,
-                             fEndAngle);
-
-  fAbsorberLV = new G4LogicalVolume(fAbsorberTube,
-                                    fAbsorberMaterial,
-                                    "Absorber");
-
-  fAbsorberPV = new G4PVPlacement(0,
-                                  G4ThreeVector(0, 0, 0),
-                                  fAbsorberLV,
-                                  "Absorber",
-                                  fAbsorberAssemblyLV,
-                                  false,
-                                  0);
-
-  // Return the root volume
-  return fWorldPV;
+  auto* ui = G4UImanager::GetUIpointer();
+  ui->ApplyCommand("/vis/scene/removeModel World");       // Drop old world model
+  ui->ApplyCommand("/vis/disable");                       // No vis notification during Construct()
+  ui->ApplyCommand("/run/initialize");
+  ui->ApplyCommand("/vis/enable");
+  ui->ApplyCommand("/vis/viewer/set/autoRefresh false");
+  ui->ApplyCommand("/vis/scene/add/volume");              // New world into same scene
+  ui->ApplyCommand("/control/execute vis_geometry.mac");  // Reapply colors
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -665,8 +668,8 @@ void DetectorConstruction::SetDetectorDistance(G4double value)
   }
 
   // Calculate new assembly coordinates accounting for assembly angle
-  fDetectorDistance = value;  // Distance from target to detector face
-  fAssemblyDistance = fDetectorDistance - kCanCapThickness - kRubberThickness - kTeflonThickness;  // Distance from target to assembly face
+  fAssemblyDistance = value;  // Distance from target to assembly face
+  fDetectorDistance = fAssemblyDistance + kCanCapThickness + kRubberThickness + kTeflonThickness;  // Distance from target to glass face
 
   fAssemblyDisplacement = fAssemblyDistance + kAssemblyLength / 2;
   G4double assemblyX = -fAssemblyDisplacement * fRotationMatrix->xz();
@@ -675,8 +678,7 @@ void DetectorConstruction::SetDetectorDistance(G4double value)
   // Update assembly position
   fAssemblyPV->SetTranslation(G4ThreeVector(assemblyX, 0, assemblyZ));
 
-  G4cout << "New glass detector distance to source: " << G4BestUnit(fDetectorDistance, "Length") << G4endl;
-  G4cout << "New detector assembly distance to source: " << G4BestUnit(fAssemblyDistance, "Length") << G4endl;
+  G4cout << "New detector distance to source: " << G4BestUnit(fAssemblyDistance, "Length") << G4endl;
 
   // Notify run manager of geometry modification
   G4RunManager::GetRunManager()->GeometryHasBeenModified();
@@ -837,8 +839,7 @@ void DetectorConstruction::SetAbsorberMaterial(G4String value)
     }
   }
   else {
-    G4cerr << "\n--> warning from DetectorConstruction::SetMaterial : " << value
-           << " not found" << G4endl;
+    G4cerr << "\n--> warning from DetectorConstruction::SetMaterial : " << value << " not found" << G4endl;
   }
 }
 
@@ -849,43 +850,11 @@ void DetectorConstruction::SetAbsorberMaterial(G4String value)
 //------------------------------------------------------------------------//
 void DetectorConstruction::SetAbsorberThickness(G4double thickness)
 {
-  // Check that geometry has been constructed
-  if (!fAbsorberAssemblyPV) {
-    G4cerr << "Absorber not yet constructed." << G4endl;
-    return;
-  }
-
-  // Update primary absorber thickness
   fAbsorberThickness = thickness;
-
-  // Calculate new absorber assembly parameters
-  G4double absorberAssemblyThickness = fAbsorberThickness + 2 * fGoldThickness; // Length of absorber assembly (absorber + 2 gold foils)
-  fAbsorberAssemblyDisplacement = fAbsorberAssemblyDistance + absorberAssemblyThickness / 2;
-
-  // Calculate new gold foil displacement within absorber assembly
-  G4double goldDisplacement = (fAbsorberThickness + fGoldThickness) / 2; // Displacement of gold foil from absorber assembly center
-
-  // Update absorber and absorber assembly dimensions and positions
-  fAbsorberTube->SetZHalfLength(fAbsorberThickness / 2);
-  fAbsorberAssemblyTube->SetZHalfLength(absorberAssemblyThickness / 2);
-  fAbsorberAssemblyPV->SetTranslation(G4ThreeVector(0, 0, fAbsorberAssemblyDisplacement));
-
-  // Update gold foil positions within absorber assembly
-  fGoldFrontPV->SetTranslation(G4ThreeVector(0, 0, -goldDisplacement));
-  fGoldBackPV->SetTranslation(G4ThreeVector(0, 0, goldDisplacement));
 
   G4cout << "New primary absorber thickness: " << G4BestUnit(fAbsorberThickness, "Length") << G4endl;
 
-  // Notify run manager of geometry modification
-  G4RunManager::GetRunManager()->GeometryHasBeenModified();
-
-  // Update visualization if it is active
-  G4VVisManager* visManager = G4VVisManager::GetConcreteInstance();
-  if (visManager) {
-    // Visualization is active - trigger an update
-    G4UImanager::GetUIpointer()->ApplyCommand("/vis/scene/notifyHandlers");
-  }
-
+  RebuildGeometry();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -895,32 +864,11 @@ void DetectorConstruction::SetAbsorberThickness(G4double thickness)
 //------------------------------------------------------------------------//
 void DetectorConstruction::SetAbsorberRadius(G4double radius)
 {
-  // Check that geometry has been constructed
-  if (!fAbsorberAssemblyPV) {
-    G4cerr << "Absorber not yet constructed." << G4endl;
-    return;
-  }
-
-  // Update absorber radius
   fAbsorberRadius = radius;
-
-  // Update absorber and absorber assembly dimensions
-  fAbsorberAssemblyTube->SetOuterRadius(fAbsorberRadius);
-  fAbsorberTube->SetOuterRadius(fAbsorberRadius);
-  fGoldFrontTube->SetOuterRadius(fAbsorberRadius);
-  fGoldBackTube->SetOuterRadius(fAbsorberRadius);
 
   G4cout << "New absorber radius: " << G4BestUnit(fAbsorberRadius, "Length") << G4endl;
 
-  // Notify run manager of geometry modification
-  G4RunManager::GetRunManager()->GeometryHasBeenModified();
-
-  // Update visualization if it is active
-  G4VVisManager* visManager = G4VVisManager::GetConcreteInstance();
-  if (visManager) {
-    // Visualization is active - trigger an update
-    G4UImanager::GetUIpointer()->ApplyCommand("/vis/scene/notifyHandlers");
-  }
+  RebuildGeometry();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -930,30 +878,34 @@ void DetectorConstruction::SetAbsorberRadius(G4double radius)
 //------------------------------------------------------------------------//
 void DetectorConstruction::SetAbsorberDistance(G4double distance)
 {
-  // Check that geometry has been constructed
-  if (!fAbsorberAssemblyPV) {
-    G4cerr << "Absorber not yet constructed." << G4endl;
-    return;
-  }
-
-  // Update absorber distance
   fAbsorberAssemblyDistance = distance;
-
-  // Update absorber assembly displacement
-  fAbsorberAssemblyDisplacement = fAbsorberAssemblyDistance + (fAbsorberThickness + 2 * fGoldThickness) / 2;
-  fAbsorberAssemblyPV->SetTranslation(G4ThreeVector(0, 0, fAbsorberAssemblyDisplacement));
 
   G4cout << "New absorber distance (to gold face): " << G4BestUnit(fAbsorberAssemblyDistance, "Length") << G4endl;
 
-  // Notify run manager of geometry modification
-  G4RunManager::GetRunManager()->GeometryHasBeenModified();
+  RebuildGeometry();
+}
 
-  // Update visualization if it is active
-  G4VVisManager* visManager = G4VVisManager::GetConcreteInstance();
-  if (visManager) {
-    // Visualization is active - trigger an update
-    G4UImanager::GetUIpointer()->ApplyCommand("/vis/scene/notifyHandlers");
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+//------------------------------------------------------------------------//
+// Set absorber stack geometry (flat or concave)
+//------------------------------------------------------------------------//
+void DetectorConstruction::SetAbsorberShape(const G4String& name)
+{
+  if (name == "flat") {
+    fAbsorberShape = AbsorberShape::kFlat;
   }
+  else if (name == "concave") {
+    fAbsorberShape = AbsorberShape::kConcave;
+  }
+  else {
+    G4cerr << "Unknown absorber shape: " << name << G4endl;
+    return;
+  }
+
+  G4cout << "New absorber geometry: " << name << G4endl;
+
+  RebuildGeometry();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -971,26 +923,36 @@ void DetectorConstruction::PrintParameters()
   G4cout << "World material: " << fWorldMaterial->GetName() << G4endl;
   G4cout << "\nNeutrons generated at origin (0,0,0)" << G4endl;
   
-  G4cout << "\nLi-6 Glass Detector (Cylindrical):" << G4endl;
-  G4cout << "  Diameter: " << G4BestUnit(2*kDetectorRadius, "Length") << G4endl;
-  G4cout << "  Thickness: " << G4BestUnit(kDetectorLength, "Length") << G4endl;
-  G4cout << "  Detector face distance from origin: " << G4BestUnit(fDetectorDistance, "Length") << G4endl;
-  G4cout << "  Material: " << fLi6GlassMaterial->GetName() << G4endl;
+  G4cout << "\nLi-6 Glass Detector:" << G4endl;
+  G4cout << "  Model: Scionix EJ-420" << G4endl;
+  G4cout << "  Distance to origin: " << G4BestUnit(fDetectorDistance, "Length") << G4endl;
+  G4cout << "  Angle: " << -fAssemblyAngle / degree << " degrees" << G4endl;
+  G4cout << "  Scintillator:" << G4endl;
+  G4cout << "    Material: " << fLi6GlassMaterial->GetName() << G4endl;
   G4cout << "    Density: " << fLi6GlassMaterial->GetDensity()/(g/cm3) << " g/cm3" << G4endl;
 
-  G4cout << "\nAbsorber Assembly (Cylindrical):" << G4endl;
+  G4cout << "\nAbsorber Assembly:" << G4endl;
+  G4cout << "  Geometry: " << GetAbsorberShapeName() << G4endl;
   G4cout << "  Distance from origin: " << G4BestUnit(fAbsorberAssemblyDistance, "Length") << G4endl;
   G4cout << "  General parameters:" << G4endl;
-  G4cout << "    Radius: " << G4BestUnit(fAbsorberAssemblyTube->GetOuterRadius(), "Length") << G4endl;
-  G4cout << "    Spanning angle (phi): " << fStartAngle / degree << " to " << fEndAngle / degree << " degrees" << G4endl;
+  if (fAbsorberShape == AbsorberShape::kConcave) {
+    const G4double thetaMax = std::atan2(fAbsorberRadius, fAbsorberAssemblyDistance);
+    G4cout << "    Flat-equivalent radius: " << G4BestUnit(fAbsorberRadius, "Length") << G4endl;
+    G4cout << "    Radius of curvature (front face): " << G4BestUnit(fAbsorberAssemblyDistance, "Length") << G4endl;
+    G4cout << "    Half-angle (theta): " << thetaMax / degree << " degrees" << G4endl;
+    G4cout << "    Rim radius (front face): " << G4BestUnit(fAbsorberAssemblyDistance * std::sin(thetaMax), "Length") << G4endl;
+  }
+  else {
+    G4cout << "    Radius: " << G4BestUnit(fAbsorberRadius, "Length") << G4endl;
+  }
   G4cout << "  Primary absorber:" << G4endl;
   G4cout << "    Material: " << fAbsorberMaterial->GetName() << G4endl;
   G4cout << "      Density: " << fAbsorberMaterial->GetDensity()/(g/cm3) << " g/cm3" << G4endl;
-  G4cout << "    Thickness: " << G4BestUnit(fAbsorberTube->GetZHalfLength() * 2, "Length") << G4endl;
+  G4cout << "    Thickness: " << G4BestUnit(fAbsorberThickness, "Length") << G4endl;
   G4cout << "  Gold foils:" << G4endl;
   G4cout << "    Material: " << fGoldMaterial->GetName() << G4endl;
   G4cout << "      Density: " << fGoldMaterial->GetDensity()/(g/cm3) << " g/cm3" << G4endl;
-  G4cout << "    Thickness: " << G4BestUnit(fGoldFrontTube->GetZHalfLength() * 2, "Length") << G4endl;
+  G4cout << "    Thickness: " << G4BestUnit(fGoldThickness, "Length") << G4endl;
   G4cout << G4endl;
 }
 

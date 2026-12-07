@@ -191,6 +191,19 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   fAbsorberRadiusCmd->SetUnitCategory("Length");
   fAbsorberRadiusCmd->SetDefaultUnit("mm");
   fAbsorberRadiusCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+
+  //========================================================================//
+  // Absorber stack geometry
+  //========================================================================//
+  fAbsorberShapeCmd = new G4UIcmdWithAString("/neutronAct/abs/setGeometry", this);
+  fAbsorberShapeCmd->SetGuidance("Select absorber stack geometry");
+  fAbsorberShapeCmd->SetGuidance("  flat    : planar discs (default)");
+  fAbsorberShapeCmd->SetGuidance("  concave : spherical caps centred on the source,");
+  fAbsorberShapeCmd->SetGuidance("            same front-face distance and solid angle");
+  fAbsorberShapeCmd->SetParameterName("shape", false);
+  fAbsorberShapeCmd->SetCandidates("flat concave");
+  fAbsorberShapeCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+  fAbsorberShapeCmd->SetToBeBroadcasted(false);  // geometry is owned by the master
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -207,6 +220,7 @@ DetectorMessenger::~DetectorMessenger()
   delete fAbsorberThicknessCmd;
   delete fAbsorberRadiusCmd;
   delete fAbsorberDistanceCmd;
+  delete fAbsorberShapeCmd;
   delete fPrintCmd;
 }
 
@@ -251,6 +265,10 @@ void DetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
 
   if (command == fAbsorberDistanceCmd) {
     fDetector->SetAbsorberDistance(fAbsorberDistanceCmd->GetNewDoubleValue(newValue));
+  }
+
+  if (command == fAbsorberShapeCmd) {
+    fDetector->SetAbsorberShape(newValue);
   }
 
   if (command == fPrintCmd) {

@@ -125,6 +125,7 @@ The following are commands available to use in an interactive session or as part
 `/neutronAct/det/setDetectorAngle` : set the angle of the detector about the y-axis.
 
 **Absorber:**  
+`/neutronAct/abs/setGeometry` : select a `flat` (default) or `concave` absorber stack. The concave stack consists of spherical caps centered on the neutron source, with the same front-face distance and solid angle as the flat stack.  
 `/gammaSpec/abs/setAbsorberMaterial` : set the isotopic material of the absorber by specifying the atomic number, mass number, and density of the isotope.  
 `/neutronAct/abs/setAbsorberDistance` : set the distance of the absorber from the origin along the $z$-axis.
 `/gammaSpec/abs/setAbsorberThickness` : set the thickness of the absorber (does not change gold foils).  
