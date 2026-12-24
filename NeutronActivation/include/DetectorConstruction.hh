@@ -47,6 +47,7 @@
 /// \brief Definition of the DetectorConstruction class
 //
 
+#include "G4Types.hh"
 #ifndef DetectorConstruction_h
 #define DetectorConstruction_h 1
 
@@ -56,7 +57,6 @@
 #include "G4RotationMatrix.hh"
 #include "globals.hh"
 #include "G4SystemOfUnits.hh"
-// #include "Constants.hh"
 
 class G4LogicalVolume;
 class G4VPhysicalVolume;
@@ -89,6 +89,7 @@ class DetectorConstruction : public G4VUserDetectorConstruction
     void SetAbsorberThickness(G4double);
     void SetAbsorberRadius(G4double);
     void SetAbsorberDistance(G4double);
+    void SetGoldThickness(G4double);
     void SetAbsorberShape(const G4String&);
 
     // Getters
@@ -97,15 +98,14 @@ class DetectorConstruction : public G4VUserDetectorConstruction
     
     G4double GetDetectorAngle() const { return fAssemblyAngle; }
     G4double GetDetectorDistance() const { return fDetectorDistance; }
-
-    G4double GetSpanningStartAngle() const { return fStartAngle; }
-    G4double GetSpanningEndAngle() const { return fEndAngle; }
     G4double GetAbsorberDistance() const { return fAbsorberAssemblyDistance; }
     G4double GetAbsorberThickness() const { return fAbsorberThickness; }
     G4double GetAbsorberRadius() const { return fAbsorberRadius; }
     AbsorberShape GetAbsorberShape() const { return fAbsorberShape; }
     G4String GetAbsorberShapeName() const
     { return fAbsorberShape == AbsorberShape::kConcave ? "concave" : "flat"; }
+    G4double GetGoldThickness() const { return fGoldThickness; }
+
     G4Material* GetDetectorMaterial() const { return fLi6GlassMaterial; }
     G4Material* GetAbsorberMaterial() const { return fAbsorberMaterial; }
 
@@ -162,8 +162,6 @@ class DetectorConstruction : public G4VUserDetectorConstruction
     G4double fAssemblyDistance = 0.;
     G4double fAssemblyDisplacement = 0.;
     G4double fAssemblyAngle = 0. * deg;
-    G4double fStartAngle = 0.0 * deg;
-    G4double fEndAngle = 360.0 * deg;
 
     // Aluminum can volume
     G4double fCanCapOffset = 0.;

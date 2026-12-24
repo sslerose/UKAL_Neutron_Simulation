@@ -37,12 +37,9 @@
 #include "Run.hh"
 
 #include "G4IonTable.hh"
-#include "G4ParticleTypes.hh"
 #include "G4RunManager.hh"
-#include "G4StepStatus.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4Track.hh"
-#include "G4UnitsTable.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
@@ -81,16 +78,16 @@ void TrackingAction::PostUserTrackingAction(const G4Track* track)
 
   // count population of ions with meanLife > 0.
   if ((G4IonTable::IsIon(particle)) && !(particle->GetPDGStable())) {
-    G4int id = run->GetIonId(name);
-    G4double unit = analysisManager->GetH1Unit(id);
-    G4double tmin = analysisManager->GetH1Xmin(id) * unit;
-    G4double tmax = analysisManager->GetH1Xmax(id) * unit;
-    G4double binWidth = analysisManager->GetH1Width(id) * unit;
+    // G4int id = run->GetIonId(name);
+    // G4double unit = analysisManager->GetH1Unit(id);
+    // G4double tmin = analysisManager->GetH1Xmin(id) * unit;
+    // G4double tmax = analysisManager->GetH1Xmax(id) * unit;
+    // G4double binWidth = analysisManager->GetH1Width(id) * unit;
     G4double weight = track->GetWeight();
 
-    G4double t1 = std::max(fTimeBirth, tmin);
-    G4double t2 = std::min(fTimeEnd, tmax);
-    for (G4double time = t1; time < t2; time += binWidth) analysisManager->FillH1(id, time, weight);
+    // G4double t1 = std::max(fTimeBirth, tmin);
+    // G4double t2 = std::min(fTimeEnd, tmax);
+    // for (G4double time = t1; time < t2; time += binWidth) analysisManager->FillH1(id, time, weight);
     
     analysisManager->FillNtupleSColumn(1, HistoManager::kNT_IonName, name);
     analysisManager->FillNtupleDColumn(1, HistoManager::kNT_TimeBirth, fTimeBirth / s);

@@ -62,8 +62,7 @@ class HistoManager
     ~HistoManager() = default;
 
     //========================================================================//
-    // Histogram ID constants for TOF analysis
-    // These are public so EventAction can reference them
+    // Histogram ID constants
     //========================================================================//
     static constexpr G4int kH_NeutronEnergy = 0;  // Neutron energy from primary generator (keV)
     static constexpr G4int kH_NeutronTheta = 1;   // Neutron angle from primary generator (deg)
@@ -72,16 +71,14 @@ class HistoManager
     //========================================================================//
     // Ntuple column ID constants
     //========================================================================//
-    static constexpr G4int kNT_CaptureFlag = 0;   // Capture occurred flag (1=capture, 0=no capture)
-    static constexpr G4int kNT_CaptureTime = 1;           // Time of flight (i.e., capture time) (ns)
+    static constexpr G4int kNT_CaptureFlag = 0;   // Capture flag (1 = capture, 0 = no capture)
+    static constexpr G4int kNT_CaptureTime = 1;   // Time of flight (i.e., capture time) (ns)
 
     static constexpr G4int kNT_IonName = 0;
     static constexpr G4int kNT_TimeBirth = 1;
     static constexpr G4int kNT_TimeDeath = 2;
     static constexpr G4int kNT_Weight = 3;
 
-    // Number of species population histograms
-    static constexpr G4int nID = 20;
   private:
     void Book();
     G4String fFileName = "Activation";  // Default filename

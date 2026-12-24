@@ -77,9 +77,7 @@ PrimaryGeneratorConfig::PrimaryGeneratorConfig()
     fTargetMaterial("LiF"),
     fTargetThickness(10.0),      // micrometers
     fGunEnergy(50.0*keV),        // Default gun energy
-    fTimeExposure(1.0),          // seconds
-    fOutputFileName(""),
-    fHasOutputFileName(false)
+    fTimeExposure(1.0)          // seconds
 {
 }
 
@@ -115,8 +113,8 @@ G4bool PrimaryGeneratorConfig::GetUseSimLiT() const
 void PrimaryGeneratorConfig::SetBeamEnergy(G4double energy)
 {
   G4AutoLock lock(&fMutex);
-  fBeamEnergy = energy;
-  G4cout << "SimLiT beam energy set to " << energy << " keV" << G4endl;
+  fBeamEnergy = energy / keV;
+  G4cout << "SimLiT beam energy set to " << fBeamEnergy << " keV" << G4endl;
 }
 
 G4double PrimaryGeneratorConfig::GetBeamEnergy() const
@@ -133,8 +131,8 @@ G4double PrimaryGeneratorConfig::GetBeamEnergy() const
 void PrimaryGeneratorConfig::SetBeamSigma(G4double sigma)
 {
   G4AutoLock lock(&fMutex);
-  fBeamSigma = sigma;
-  G4cout << "SimLiT beam sigma set to " << sigma << " keV" << G4endl;
+  fBeamSigma = sigma / keV;
+  G4cout << "SimLiT beam sigma set to " << fBeamSigma << " keV" << G4endl;
 }
 
 G4double PrimaryGeneratorConfig::GetBeamSigma() const
@@ -169,8 +167,8 @@ G4String PrimaryGeneratorConfig::GetTargetMaterial() const
 void PrimaryGeneratorConfig::SetTargetThickness(G4double thickness)
 {
   G4AutoLock lock(&fMutex);
-  fTargetThickness = thickness;
-  G4cout << "SimLiT target thickness set to " << thickness << " um" << G4endl;
+  fTargetThickness = thickness / um;
+  G4cout << "SimLiT target thickness set to " << fTargetThickness << " um" << G4endl;
 }
 
 G4double PrimaryGeneratorConfig::GetTargetThickness() const
@@ -213,37 +211,6 @@ G4double PrimaryGeneratorConfig::GetExposureTime() const
 {
   G4AutoLock lock(&fMutex);
   return fTimeExposure;
-}
-
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-
-//------------------------------------------------------------------------//
-// Output filename management
-//------------------------------------------------------------------------//
-void PrimaryGeneratorConfig::SetOutputFileName(const G4String& name)
-{
-  G4AutoLock lock(&fMutex);
-  fOutputFileName = name;
-  fHasOutputFileName = true;
-}
-
-G4String PrimaryGeneratorConfig::GetOutputFileName() const
-{
-  G4AutoLock lock(&fMutex);
-  return fOutputFileName;
-}
-
-G4bool PrimaryGeneratorConfig::HasOutputFileName() const
-{
-  G4AutoLock lock(&fMutex);
-  return fHasOutputFileName;
-}
-
-void PrimaryGeneratorConfig::ClearOutputFileName()
-{
-  G4AutoLock lock(&fMutex);
-  fOutputFileName = "";
-  fHasOutputFileName = false;
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

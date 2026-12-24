@@ -51,16 +51,13 @@
 #include "PrimaryGeneratorMessenger.hh"
 #include "PrimaryGeneratorConfig.hh"
 #include "DetectorConstruction.hh"
-#include "Constants.hh"
 #include "SimLiT.hh"
 
 #include "G4Event.hh"
 #include "G4ParticleGun.hh"
 #include "G4ParticleTable.hh"
 #include "G4ParticleDefinition.hh"
-#include "G4RunManager.hh"
 #include "G4SystemOfUnits.hh"
-#include "G4UnitsTable.hh"
 #include "G4PhysicalConstants.hh"
 #include "Randomize.hh"
 
@@ -109,7 +106,7 @@ PrimaryGeneratorAction::PrimaryGeneratorAction()
   }
   
   // Set target thickness (convert um to cm for SimLiT)
-  fSimLiTSource->SetTargetThickness(config->GetTargetThickness() * SimLiT::um);
+  fSimLiTSource->SetTargetThickness((config->GetTargetThickness() / um) * SimLiT::um);
   
   
   //========================================================================//

@@ -30,12 +30,8 @@
 //
 
 #include "GammaNuclearPhysics.hh"
-
 #include "G4ParticleDefinition.hh"
 #include "G4ProcessManager.hh"
-
-// Processes
-
 #include "G4CascadeInterface.hh"
 #include "G4HadronInelasticProcess.hh"
 #include "G4LowEGammaNuclearModel.hh"
@@ -53,17 +49,18 @@ void GammaNuclearPhysics::ConstructProcess()
   G4HadronInelasticProcess* photoNuclearProcess =
     new G4HadronInelasticProcess("photonNuclear", G4Gamma::Definition());
   photoNuclearProcess->AddDataSet(new G4PhotoNuclearCrossSection);
-
-  // To not register a model, set Emax=0; eg. lowEmax = 0.
+  
   const G4double lowEmax = 200 * MeV, cascadeEmax = 10 * GeV;
 
-  if (lowEmax > 0.) {  // Low energy model
+  // Register low energy model
+  if (lowEmax > 0.) {
     G4LowEGammaNuclearModel* theLowEmodel = new G4LowEGammaNuclearModel();
     theLowEmodel->SetMaxEnergy(lowEmax);
     photoNuclearProcess->RegisterMe(theLowEmodel);
   }
 
-  if (cascadeEmax > 0.) {  // Cascade model
+  // Register cascade model
+  if (cascadeEmax > 0.) {
     G4CascadeInterface* theCascadeModel = new G4CascadeInterface();
     G4double Emin2 = std::max(lowEmax - 1 * MeV, 0.);
     theCascadeModel->SetMinEnergy(Emin2);

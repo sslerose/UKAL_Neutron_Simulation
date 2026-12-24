@@ -60,19 +60,6 @@ class G4HCofThisEvent;
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-/// Sensitive detector class for neutron detector
-///
-/// This class is attached to the Li-6 glass logical volume in DetectorConstruction.
-/// It is called automatically by Geant4 for every step inside the sensitive volume.
-///
-/// Key responsibilities:
-/// - Create hits collection at start of event
-/// - Record energy depositions from all particles (neutron, triton, alpha, etc.)
-/// - Store time information for time-of-flight analysis
-/// - Identify processes causing energy deposition (for neutron capture identification)
-///
-/// The hits collection is accessed later by EventAction to fill histograms
-
 class DetectorSD : public G4VSensitiveDetector
 {
   public:

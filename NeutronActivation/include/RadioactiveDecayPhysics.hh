@@ -33,7 +33,7 @@
 #define RadioactiveDecayPhysics_h 1
 
 #include "G4VPhysicsConstructor.hh"
-#include "globals.hh"
+// #include "globals.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 

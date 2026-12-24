@@ -39,7 +39,6 @@
 #include "G4NuclideTable.hh"
 #include "G4PhysicsListHelper.hh"
 #include "G4RadioactiveDecay.hh"
-#include "G4SystemOfUnits.hh"
 #include "G4Triton.hh"
 #include "G4UAtomicDeexcitation.hh"
 #include "G4VAtomDeexcitation.hh"

@@ -522,7 +522,7 @@ G4VPhysicalVolume* DetectorConstruction::ConstructVolumes()
 
 
   //========================================================================//
-  // Absorber geometry (flat or concave)
+  // Absorber geometry
   //========================================================================//
 
   ConstructAbsorber();
@@ -547,8 +547,8 @@ void DetectorConstruction::ConstructAbsorber()
   const G4double a = fAbsorberRadius;            // Flat disc radius
   const G4double stackThickness = fAbsorberThickness + 2 * fGoldThickness;
   const G4double thetaMax = std::atan2(a, d);    // Cap half-angle
-  const G4double startPhi = fStartAngle;
-  const G4double deltaPhi = fEndAngle - fStartAngle;
+  const G4double startPhi = 0. * deg;
+  const G4double deltaPhi = 360. * deg;
 
   // Create solid for a layer
   // zFront, zBack: depth of layer faces measured from the stack front face
@@ -881,6 +881,20 @@ void DetectorConstruction::SetAbsorberDistance(G4double distance)
   fAbsorberAssemblyDistance = distance;
 
   G4cout << "New absorber distance (to gold face): " << G4BestUnit(fAbsorberAssemblyDistance, "Length") << G4endl;
+
+  RebuildGeometry();
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+//------------------------------------------------------------------------//
+// Set gold foil thickness
+//------------------------------------------------------------------------//
+void DetectorConstruction::SetGoldThickness(G4double thickness)
+{
+  fGoldThickness = thickness;
+
+  G4cout << "New gold foil thickness: " << G4BestUnit(fGoldThickness, "Length") << G4endl;
 
   RebuildGeometry();
 }

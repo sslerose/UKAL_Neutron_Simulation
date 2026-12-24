@@ -67,8 +67,8 @@ endforeach()
 
 # Copy test scripts from source root into build/Data_Test/
 set(NeutronActivation_RUN_SCRIPTS
-  run.mac
-  run_nAct.sh
+  Data_Test/run_test.mac
+  Data_Test/run_nAct.sh
   )
 
 foreach(_script ${NeutronActivation_RUN_SCRIPTS})

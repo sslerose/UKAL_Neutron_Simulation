@@ -34,7 +34,7 @@
 
 #include "DetectorConstruction.hh"
 #include "EventAction.hh"
-#include "HistoManager.hh"
+// #include "HistoManager.hh"
 #include "Run.hh"
 
 #include "G4RunManager.hh"

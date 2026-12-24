@@ -52,19 +52,15 @@
 
 #include "G4UIdirectory.hh"
 #include "G4UIcmdWithABool.hh"
-#include "G4UIcmdWithADouble.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
 #include "G4UIcmdWithAString.hh"
 #include "G4UIcmdWithoutParameter.hh"
-#include "G4UIparameter.hh"
 #include "G4UnitsTable.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 PrimaryGeneratorMessenger::PrimaryGeneratorMessenger()
 {
-  G4cout << "\n=== PrimaryGeneratorMessenger Constructor ===" << G4endl;
-
   //========================================================================//
   // Create UI directory for gun commands
   // Uses same /neutronAct/ base as DetectorMessenger for consistency
@@ -78,36 +74,36 @@ PrimaryGeneratorMessenger::PrimaryGeneratorMessenger()
   //========================================================================//
   fUseSimLiTCmd = new G4UIcmdWithABool("/neutronAct/gun/useSimLiT", this);
   fUseSimLiTCmd->SetGuidance("Enable or disable SimLiT neutron source.");
-  fUseSimLiTCmd->SetGuidance("  true  = Use SimLiT 7Li(p,n)7Be source (realistic spectrum)");
-  fUseSimLiTCmd->SetGuidance("  false = Use simple particle gun (for testing)");
+  fUseSimLiTCmd->SetGuidance("  true  = Use SimLiT 7Li(p,n)7Be source");
+  fUseSimLiTCmd->SetGuidance("  false = Use simple particle gun");
   fUseSimLiTCmd->SetParameterName("useSimLiT", false);
   fUseSimLiTCmd->SetDefaultValue(true);
-  fUseSimLiTCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+  fUseSimLiTCmd->AvailableForStates( G4State_Idle);
 
   //========================================================================//
   // Proton beam energy (keV)
   //========================================================================//
   fBeamEnergyCmd = new G4UIcmdWithADoubleAndUnit("/neutronAct/gun/beamEnergy", this);
-  fBeamEnergyCmd->SetGuidance("Set proton beam energy for SimLiT source.");
+  fBeamEnergyCmd->SetGuidance("Set proton beam energy for SimLiT source (in keV).");
   fBeamEnergyCmd->SetGuidance("  Threshold: 1880.4 keV");
   fBeamEnergyCmd->SetGuidance("  Typical values: 1912-2500 keV");
   fBeamEnergyCmd->SetParameterName("beamEnergy", false);
   fBeamEnergyCmd->SetRange("beamEnergy >= 1880.4");
-  fBeamEnergyCmd->SetUnitCategory("Energy");
   fBeamEnergyCmd->SetDefaultUnit("keV");
-  fBeamEnergyCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+  fBeamEnergyCmd->SetUnitCandidates("keV");
+  fBeamEnergyCmd->AvailableForStates( G4State_Idle);
 
   //========================================================================//
   // Proton beam energy spread (keV)
   //========================================================================//
   fBeamSigmaCmd = new G4UIcmdWithADoubleAndUnit("/neutronAct/gun/beamSigma", this);
-  fBeamSigmaCmd->SetGuidance("Set proton beam energy spread (1-sigma).");
+  fBeamSigmaCmd->SetGuidance("Set proton beam energy spread (in keV).");
   fBeamSigmaCmd->SetGuidance("  Typical values: 5-50 keV");
   fBeamSigmaCmd->SetParameterName("beamSigma", false);
   fBeamSigmaCmd->SetRange("beamSigma > 0");
-  fBeamSigmaCmd->SetUnitCategory("Energy");
   fBeamSigmaCmd->SetDefaultUnit("keV");
-  fBeamSigmaCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+  fBeamSigmaCmd->SetUnitCandidates("keV");
+  fBeamSigmaCmd->AvailableForStates( G4State_Idle);
 
   //========================================================================//
   // Target material composition
@@ -123,19 +119,18 @@ PrimaryGeneratorMessenger::PrimaryGeneratorMessenger()
   fTargetMaterialCmd->SetGuidance("    LiH  - Lithium hydride");
   fTargetMaterialCmd->SetParameterName("material", false);
   fTargetMaterialCmd->SetCandidates("Li LiF Li2O Li3N LiOH LiH");
-  fTargetMaterialCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+  fTargetMaterialCmd->AvailableForStates( G4State_Idle);
 
   //========================================================================//
-  // Target thickness (micrometers)
+  // Target thickness
   //========================================================================//
   fTargetThicknessCmd = new G4UIcmdWithADoubleAndUnit("/neutronAct/gun/targetThickness", this);
-  fTargetThicknessCmd->SetGuidance("Set lithium target thickness in micrometers.");
+  fTargetThicknessCmd->SetGuidance("Set SimLiT lithium target thickness (in micrometers).");
   fTargetThicknessCmd->SetGuidance("  Typical values: 5-50 um");
   fTargetThicknessCmd->SetParameterName("thickness", false);
   fTargetThicknessCmd->SetRange("thickness > 0");
-  fTargetThicknessCmd->SetUnitCategory("Length");
-  fTargetThicknessCmd->SetDefaultUnit("um");
-  fTargetThicknessCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+  fTargetThicknessCmd->SetUnitCandidates("um");
+  fTargetThicknessCmd->AvailableForStates( G4State_Idle);
 
   //========================================================================//
   // Simple gun energy (when SimLiT disabled)
@@ -147,7 +142,7 @@ PrimaryGeneratorMessenger::PrimaryGeneratorMessenger()
   fGunEnergyCmd->SetRange("energy > 0");
   fGunEnergyCmd->SetUnitCategory("Energy");
   fGunEnergyCmd->SetDefaultUnit("MeV");
-  fGunEnergyCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+  fGunEnergyCmd->AvailableForStates( G4State_Idle);
 
   //========================================================================//
   // Time exposure for event time randomization
@@ -160,14 +155,14 @@ PrimaryGeneratorMessenger::PrimaryGeneratorMessenger()
   fExposureTimeCmd->SetUnitCategory("Time");
   fExposureTimeCmd->SetDefaultUnit("s");
   fExposureTimeCmd->SetDefaultValue(1.0);
-  fExposureTimeCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+  fExposureTimeCmd->AvailableForStates( G4State_Idle);
 
   //========================================================================//
   // Print current parameters
   //========================================================================//
   fPrintCmd = new G4UIcmdWithoutParameter("/neutronAct/gun/printParameters", this);
   fPrintCmd->SetGuidance("Print current neutron source configuration.");
-  fPrintCmd->AvailableForStates(G4State_PreInit, G4State_Idle, G4State_GeomClosed);
+  fPrintCmd->AvailableForStates( G4State_Idle, G4State_GeomClosed);
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

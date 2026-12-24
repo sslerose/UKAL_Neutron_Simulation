@@ -11,7 +11,7 @@ The quasi-stellar neutron activation simulation, *NeutronActivation*, generates 
   - [Interactive Mode](#interactive-mode)
   - [Batch Mode](#batch-mode)
   - [Available Commands](#available-commands)
-- [Iron-60 Test Run](#iron-60-test-run)
+- [Gold-197 Test Run](#gold-197-test-run)
 - [Analysis](#analysis)
 
 ## Building the Project
@@ -19,7 +19,7 @@ The quasi-stellar neutron activation simulation, *NeutronActivation*, generates 
 ### Locally
 
 **Linux:**
-The steps to run this project are essentially identical to those for the basic example (as they are for all projects). Again, source the Geant4 libraries before starting (`geant4make`).
+The steps to run this project are essentially identical to those for the basic example (as they are for all projects).
 
 1. Source the Geant4 libraries:
 
@@ -117,8 +117,8 @@ Note that the execution call `../NeutronActivation` in the shell scripts have tw
 The following are commands available to use in an interactive session or as part of a macro. For information on parameters, open an interactive session and check command descriptions using the dropdowns in the left pane.
 
 **General:**  
-`/gammaSpec/setWorldMaterial` : set the world material.  
-`/gammaSpec/printParameters` : print the current world, absorber, and detector parameters.
+`/neutronAct/setWorldMaterial` : set the world material.  
+`/neutronAct/printParameters` : print the current world, absorber, and detector parameters.
 
 **Detector:**  
 `/neutronAct/det/setDetectorDistance` : set the radial distance of the detector from the origin.  
@@ -126,17 +126,16 @@ The following are commands available to use in an interactive session or as part
 
 **Absorber:**  
 `/neutronAct/abs/setGeometry` : select a `flat` (default) or `concave` absorber stack. The concave stack consists of spherical caps centered on the neutron source, with the same front-face distance and solid angle as the flat stack.  
-`/gammaSpec/abs/setAbsorberMaterial` : set the isotopic material of the absorber by specifying the atomic number, mass number, and density of the isotope.  
+`/neutronAct/abs/setAbsorberMaterial` : set the isotopic material of the absorber by specifying the atomic number, mass number, and density of the isotope.  
 `/neutronAct/abs/setAbsorberDistance` : set the distance of the absorber from the origin along the $z$-axis.
-`/gammaSpec/abs/setAbsorberThickness` : set the thickness of the absorber (does not change gold foils).  
-`/gammaSpec/abs/setAbsorberRadius` : set the radius of the absorber and gold foils.  
-`/gammaSpec/abs/setAbsorberSpanningStartAngle` : set the initial spanning angle of the absorber and gold foils.  
-`/gammaSpec/abs/setAbsorberSpanningEndAngle` : set the final spanning angle of the absorber and gold foils.
+`/neutronAct/abs/setAbsorberThickness` : set the thickness of the absorber (does not change gold foils).  
+`/neutronAct/abs/setAbsorberRadius` : set the radius of the absorber and gold foils.  
+`/neutronAct/abs/setGoldFoilThickness` : set the thickness of the gold foils on both faces of the absorber.
 
 **Particle Gun:**  
 `/neutronAct/gun/useSimLiT` : enable or disable the use of SimLiT as the neutron source.  
-`/neutronAct/gun/beamEnergy` : set proton beam energy for SimLiT source.  
-`/neutronAct/gun/beamSigma` : set proton beam energy spread, 1-sigma.  
+`/neutronAct/gun/beamEnergy` : set proton beam energy (in keV) for SimLiT.  
+`/neutronAct/gun/beamSigma` : set proton beam energy spread (in keV) for SimLiT.  
 `/neutronAct/gun/targetMaterial` : set lithium target composition for SimLiT.  
 `/neutronAct/gun/targetThickness` : set lithium target thickness for SimLiT.  
 `/neutronAct/gun/energy` : set neutron energy for simple particle gun mode.  
@@ -144,9 +143,9 @@ The following are commands available to use in an interactive session or as part
 `/neutronAct/gun/printParameters` : print current neutron source configuration.
 
 
-## Iron-60 Test Run
+## Gold-197 Test Run
 
-Before making your own macros, you can test that the simulation is working using the example macro in `/Data_Test`. Either locally or via the MCC, run NeutronActivation in batch mode with `Data_Test/run_test.mac`. The macro defines an iron-60 absorber placed 5 mm from the neutron source (the origin) and generates 1 million neutrons using the default SimLiT configuration. The beam time of 900 seconds is chosen to bring the iron-61 ($T_{1/2}\approx6\,\text{min}$) population near saturation. The data is saved to the file `Fe60_Test.mac`.
+Before making your own macros, you can test that the simulation is working using the example macro in `/Data_Test`. Either locally or via the MCC, run NeutronActivation in batch mode with `Data_Test/run_test.mac`. The macro defines a gold-197 absorber placed 1 mm from the neutron source (the origin) and generates 1 million neutrons using the default SimLiT configuration. The beam time of about 8 days is chosen to bring the gold-198 ($T_{1/2}\approx2.7\,\text{d}$) population near saturation for the given flux. The data is saved to the file `Au197_Test.mac`.
 
 
 ## Analysis
@@ -169,6 +168,6 @@ The `beamTime` parameter should match that defined in your simulation macro, and
 
 To analyze the test data with a cooling time of 60 seconds, open ROOT in `/Data_Test` and call
 ```bash
-analyzeAct("Fe60_Test.root", 900, "s", 60, false)
+analyzeAct("Au197_Test.root", 698460, "s", 60, false)
 ```
-Note the shapes of the population curves for Au-198 and Fe-61, specifically.
+Note the shape of the population curves for Au-198, specifically.

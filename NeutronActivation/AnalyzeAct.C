@@ -31,15 +31,15 @@
 ///   coolingTime - post-beam cooling time (default = 0, in chosen time scale)
 ///   plotAll     - flag to indicate whether to plot all species (default = false)
 ///
-/// Outputs:
-///   CaptureTimes.png           - histogram of neutron capture times
+/// Outputs (written to the same directory as filePath):
+///   CaptureTimes.png          - histogram of neutron capture times
 ///   Population_<ion>.png       - population vs. time step plot per species
 ///   surviving_populations.txt  - population of each species at t = tEnd
 ///
 /// Diagnostic:
 ///   printSpeciesInfo("path/to/data.root") - print a summary of all ion
 ///   species found in PopulationData (entry counts, birth/death time ranges)
-///   to both the terminal and species_info.txt
+///   to both the terminal and species_info.txt (in the same directory as filePath)
 //
 
 #include "TFile.h"
@@ -112,6 +112,16 @@ void styleAxis(TGraph* g, const char* xTitle, const char* yTitle) {
     g->GetYaxis()->CenterTitle(true);
 }
 
+//------------------------------------------------------------------------//
+// Build an output path in the same directory as the input file
+//------------------------------------------------------------------------//
+std::string outputPath(const char* filePath, const std::string& fileName) {
+    std::string in(filePath);
+    auto pos = in.find_last_of('/');
+    if (pos == std::string::npos) return fileName;   // input is in cwd
+    return in.substr(0, pos + 1) + fileName;
+}
+
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 //------------------------------------------------------------------------//
@@ -168,7 +178,8 @@ void printSpeciesInfo(const char* filePath)
     }
 
     // Open output text file
-    std::ofstream outFile("species_info.txt");
+    const std::string infoPath = outputPath(filePath, "species_info.txt");
+    std::ofstream outFile(infoPath);
     using PrintFn = std::function<void(const std::string&)>;
     PrintFn printBoth = [&outFile](const std::string& msg) {
         std::cout << msg;
@@ -212,7 +223,7 @@ void printSpeciesInfo(const char* filePath)
     printBoth(std::string(112, '-') + "\n\n");
 
     if (outFile.is_open()) outFile.close();
-    std::cout << "Saved: species_info.txt\n\n";
+    std::cout << "Saved: " << infoPath << "\n\n";
 
     f->Close();
     delete f;
@@ -334,8 +345,9 @@ void analyzeAct(const char* filePath,
 
     hCapture->Draw("HIST");
     cCapture->Update();
-    cCapture->SaveAs("CaptureTimes.png");
-    std::cout << "Saved: CaptureTimes.png\n";
+    const std::string capturePng = outputPath(filePath, "CaptureTimes.png");
+    cCapture->SaveAs(capturePng.c_str());
+    std::cout << "Saved: " << capturePng << "\n";
 
 
     //========================================================================//
@@ -376,7 +388,8 @@ void analyzeAct(const char* filePath,
     std::cout << "Found " << speciesData.size() << " ion species.\n\n";
 
     // Prepare output file for surviving populations
-    std::ofstream outFile("surviving_populations.txt");
+    const std::string survivingPath = outputPath(filePath, "surviving_populations.txt");
+    std::ofstream outFile(survivingPath);
     using PrintFn = std::function<void(const std::string&)>;
     PrintFn printBoth = [&outFile](const std::string& msg) {
         std::cout << msg;
@@ -553,7 +566,7 @@ void analyzeAct(const char* filePath,
         std::string safeName = species;
         std::replace(safeName.begin(), safeName.end(), '/', '_');
         std::replace(safeName.begin(), safeName.end(), ' ', '_');
-        std::string outPng = "Population_" + safeName + ".png";
+        std::string outPng = outputPath(filePath, "Population_" + safeName + ".png");
         cPop->SaveAs(outPng.c_str());
         std::cout << "Saved: " << outPng << "\n";
 
@@ -576,7 +589,7 @@ void analyzeAct(const char* filePath,
         printBoth(footer.str());
     }
     if (outFile.is_open()) outFile.close();
-    std::cout << "\nSaved: surviving_populations.txt\n";
+    std::cout << "\nSaved: " << survivingPath << "\n";
 
     // Cleanup
     delete hCapture;

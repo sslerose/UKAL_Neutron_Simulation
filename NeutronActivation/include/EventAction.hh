@@ -60,17 +60,6 @@ class PrimaryGeneratorAction;
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-/// Event action class
-///
-/// Processes hits at the end of each event to extract physics information:
-/// - Total energy deposited (should be ~4.78 MeV for neutron captures)
-/// - Time-of-flight from neutron generation to first detector hit
-/// - Particle contributions to energy deposition
-/// - Process identification (to count neutron captures)
-///
-/// This class bridges between the sensitive detector (which records hits)
-/// and the analysis manager (which creates histograms)
-
 class EventAction : public G4UserEventAction
 {
   public:

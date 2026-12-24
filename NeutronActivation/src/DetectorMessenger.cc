@@ -66,13 +66,13 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   // Create UI directory for all simulation commands
   //========================================================================//
   fNeutronDetDir = new G4UIdirectory("/neutronAct/");
-  fNeutronDetDir->SetGuidance("Commands specific to neutron activation simulation");
+  fNeutronDetDir->SetGuidance("Commands specific to neutron activation simulation.");
 
   //========================================================================//
   // World material
   //========================================================================//
   fWorldMaterialCmd = new G4UIcmdWithAString("/neutronAct/setWorldMaterial", this);
-  fWorldMaterialCmd->SetGuidance("Set material of the world volume");
+  fWorldMaterialCmd->SetGuidance("Set material of the world volume.");
   fWorldMaterialCmd->SetGuidance("  Available Materials:");
   fWorldMaterialCmd->SetGuidance("    air    - G4_AIR");
   fWorldMaterialCmd->SetGuidance("    vacuum - G4_Galactic");
@@ -91,19 +91,19 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   //========================================================================//
   G4bool broadcast = false;
   fDetDir = new G4UIdirectory("/neutronAct/det/", broadcast);
-  fDetDir->SetGuidance("Detector construction commands");
+  fDetDir->SetGuidance("Detector construction commands.");
 
   //========================================================================//
   // Create UI directory for absorber commands
   //========================================================================//
   fAbsorDir = new G4UIdirectory("/neutronAct/abs/", broadcast);
-  fAbsorDir->SetGuidance("Absorber construction commands");
+  fAbsorDir->SetGuidance("Absorber construction commands.");
 
   //========================================================================//
   // Detector distance from origin
   //========================================================================//
   fDetectorDistanceCmd = new G4UIcmdWithADoubleAndUnit("/neutronAct/det/setDetectorDistance", this);
-  fDetectorDistanceCmd->SetGuidance("Set distance from origin (neutron source) to detector face");
+  fDetectorDistanceCmd->SetGuidance("Set distance from origin (neutron source) to detector face.");
   fDetectorDistanceCmd->SetParameterName("DetectorDistance", false);
   fDetectorDistanceCmd->SetRange("DetectorDistance > 0.");
   fDetectorDistanceCmd->SetUnitCategory("Length");
@@ -114,7 +114,7 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   // Detector angle around y-axis
   //========================================================================//
   fDetectorAngleCmd = new G4UIcmdWithADoubleAndUnit("/neutronAct/det/setDetectorAngle", this);
-  fDetectorAngleCmd->SetGuidance("Set angle of detector around y-axis (neutron source)");
+  fDetectorAngleCmd->SetGuidance("Set angle of detector around y-axis (neutron source).");
   fDetectorAngleCmd->SetParameterName("DetectorAngle", false);
   fDetectorAngleCmd->SetUnitCategory("Angle");
   fDetectorAngleCmd->SetDefaultUnit("deg");
@@ -124,7 +124,7 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   // Absorber material
   //========================================================================//
   fAbsorberMaterialCmd = new G4UIcommand("/neutronAct/abs/setAbsorberMaterial", this);
-  fAbsorberMaterialCmd->SetGuidance("Build and select a material with single isotope");
+  fAbsorberMaterialCmd->SetGuidance("Build and select a material with single isotope.");
   fAbsorberMaterialCmd->SetGuidance("  symbol of isotope, Z, A, density of material, unit of density");
   
   // Isotope symbol
@@ -163,7 +163,7 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   // Absorber distance
   //========================================================================//
   fAbsorberDistanceCmd = new G4UIcmdWithADoubleAndUnit("/neutronAct/abs/setAbsorberDistance", this);
-  fAbsorberDistanceCmd->SetGuidance("Set distance from origin (neutron source) to absorber face");
+  fAbsorberDistanceCmd->SetGuidance("Set distance from origin (neutron source) to absorber stack front face.");
   fAbsorberDistanceCmd->SetParameterName("distance", false);
   fAbsorberDistanceCmd->SetRange("distance > 0");
   fAbsorberDistanceCmd->SetUnitCategory("Length");
@@ -174,7 +174,7 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   // Absorber thickness
   //========================================================================//
   fAbsorberThicknessCmd = new G4UIcmdWithADoubleAndUnit("/neutronAct/abs/setAbsorberThickness", this);
-  fAbsorberThicknessCmd->SetGuidance("Set thickness of the absorber in micrometers.");
+  fAbsorberThicknessCmd->SetGuidance("Set thickness of the absorber.");
   fAbsorberThicknessCmd->SetParameterName("thickness", false);
   fAbsorberThicknessCmd->SetRange("thickness > 0");
   fAbsorberThicknessCmd->SetUnitCategory("Length");
@@ -185,7 +185,7 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   // Absorber radius
   //========================================================================//
   fAbsorberRadiusCmd = new G4UIcmdWithADoubleAndUnit("/neutronAct/abs/setAbsorberRadius", this);
-  fAbsorberRadiusCmd->SetGuidance("Set radius of the absorber in micrometers.");
+  fAbsorberRadiusCmd->SetGuidance("Set radius of the absorber stack.");
   fAbsorberRadiusCmd->SetParameterName("radius", false);
   fAbsorberRadiusCmd->SetRange("radius > 0");
   fAbsorberRadiusCmd->SetUnitCategory("Length");
@@ -193,10 +193,21 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   fAbsorberRadiusCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
 
   //========================================================================//
+  // Gold foil thickness
+  //========================================================================//
+  fGoldFoilThicknessCmd = new G4UIcmdWithADoubleAndUnit("/neutronAct/abs/setGoldFoilThickness", this);
+  fGoldFoilThicknessCmd->SetGuidance("Set thickness of the gold foils.");
+  fGoldFoilThicknessCmd->SetParameterName("thickness", false);
+  fGoldFoilThicknessCmd->SetRange("thickness > 0");
+  fGoldFoilThicknessCmd->SetUnitCategory("Length");
+  fGoldFoilThicknessCmd->SetDefaultUnit("um");
+  fGoldFoilThicknessCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+
+  //========================================================================//
   // Absorber stack geometry
   //========================================================================//
-  fAbsorberShapeCmd = new G4UIcmdWithAString("/neutronAct/abs/setGeometry", this);
-  fAbsorberShapeCmd->SetGuidance("Select absorber stack geometry");
+  fAbsorberShapeCmd = new G4UIcmdWithAString("/neutronAct/abs/setAbsorberGeometry", this);
+  fAbsorberShapeCmd->SetGuidance("Select absorber stack geometry.");
   fAbsorberShapeCmd->SetGuidance("  flat    : planar discs (default)");
   fAbsorberShapeCmd->SetGuidance("  concave : spherical caps centred on the source,");
   fAbsorberShapeCmd->SetGuidance("            same front-face distance and solid angle");

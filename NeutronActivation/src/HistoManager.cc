@@ -49,12 +49,12 @@
 
 #include "HistoManager.hh"
 #include "DetectorConstruction.hh"
-#include "PrimaryGeneratorAction.hh"
+// #include "PrimaryGeneratorAction.hh"
 
-#include "G4UnitsTable.hh"
-#include "G4SystemOfUnits.hh"
+// #include "G4UnitsTable.hh"
+// #include "G4SystemOfUnits.hh"
 
-#include <string>
+// #include <string>
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
@@ -106,19 +106,6 @@ void HistoManager::Book()
   analysisManager->CreateH1("NHits",
     "Number of Neutron Hits per Event;Number of Hits;Events",
     10, 0., 10.);
-  
-
-  // Default values for population histograms (to be reset via /analysis/h1/set command)
-  G4int nbins = 100;
-  G4double vmin = 0.;
-  G4double vmax = 100.;
-
-  // Population of species
-  for (G4int k = 0; k < nID; k++) {
-    G4int id = k + kH_nHits + 1;
-    G4int ih = analysisManager->CreateH1(std::to_string(id), " population", nbins, vmin, vmax);
-    analysisManager->SetH1Activation(ih, false);  // Set inactive by default
-  }
 
 
   //========================================================================//

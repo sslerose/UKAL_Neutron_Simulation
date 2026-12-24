@@ -161,11 +161,6 @@ void RunAction::EndOfRunAction(const G4Run*)
     // Save histograms and ntuple
     analysisManager->Write();
     analysisManager->CloseFile(false);
-
-    // Clear the stored filename so next run can generate a new one
-    if (isMaster) {
-      PrimaryGeneratorConfig::Instance()->ClearOutputFileName();
-    }
   }
 
   // Reset progress tracking and show random number engine status

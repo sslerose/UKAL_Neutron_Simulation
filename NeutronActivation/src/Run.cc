@@ -1,5 +1,23 @@
 //
 // ********************************************************************
+// * Q-SNAC License and Disclaimer                                    *
+// *                                                                  *
+// * This file is part of a Geant4-based simulation of neutron        *
+// * capture experiments via scintillation developed by Sam LeRose    *
+// * under the supervision of Dr. Ruchi Mahajan at the University of  *
+// * Kentucky Accelerator Laboratory.                                 *
+// *                                                                  *
+// * This code is provided under the terms and conditions of the MIT  *
+// * License, a copy of which is available at                         *
+// * https://opensource.org/license/mit .                             *
+// *                                                                  *
+// * Portions of this work are based on existing Geant4 examples and  *
+// * tutorials.  Their respective license and disclaimer statements   *
+// * are included below.                                              *
+// *                                                                  *
+// ********************************************************************
+//
+// ********************************************************************
 // * License and Disclaimer                                           *
 // *                                                                  *
 // * The  Geant4 software  is  copyright of the Copyright Holders  of *
@@ -99,18 +117,18 @@ void Run::ParticleCount(G4String name, G4double Ekin, G4double meanLife)
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-G4int Run::GetIonId(G4String ionName)
-{
-  G4AutoLock lock(&ionIdMapMutex);
-  // updating the global ion map needs to be locked
+// G4int Run::GetIonId(G4String ionName)
+// {
+//   G4AutoLock lock(&ionIdMapMutex);
+//   // updating the global ion map needs to be locked
 
-  std::map<G4String, G4int>::const_iterator it = fgIonMap.find(ionName);
-  if (it == fgIonMap.end()) {
-    fgIonMap[ionName] = fgIonId;
-    if (fgIonId < (HistoManager::nID + HistoManager::kH_nHits - 1)) fgIonId++;
-  }
-  return fgIonMap[ionName];
-}
+//   std::map<G4String, G4int>::const_iterator it = fgIonMap.find(ionName);
+//   if (it == fgIonMap.end()) {
+//     fgIonMap[ionName] = fgIonId;
+//     if (fgIonId < (HistoManager::nID + HistoManager::kH_nHits - 1)) fgIonId++;
+//   }
+//   return fgIonMap[ionName];
+// }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
@@ -281,35 +299,35 @@ void Run::EndOfRun()
   // Print histogram IDs for generated populations
   //========================================================================//
 
-  G4cout << "============================================================" << G4endl;
-  G4cout << "          Histogram IDs for generated populations           " << G4endl;
-  G4cout << "============================================================" << G4endl;
+  // G4cout << "============================================================" << G4endl;
+  // G4cout << "          Histogram IDs for generated populations           " << G4endl;
+  // G4cout << "============================================================" << G4endl;
 
-  // Update the histogram titles according to the ion map and print new titles
-  G4AnalysisManager* analysisManager = G4AnalysisManager::Instance();
-  for (const auto& ionMapElement : fgIonMap) {
-    G4String ionName = ionMapElement.first;
-    G4int h1Id = ionMapElement.second;
+  // // Update the histogram titles according to the ion map and print new titles
+  // G4AnalysisManager* analysisManager = G4AnalysisManager::Instance();
+  // for (const auto& ionMapElement : fgIonMap) {
+  //   G4String ionName = ionMapElement.first;
+  //   G4int h1Id = ionMapElement.second;
 
-    // Print new titles
-    G4cout << " " << std::setw(20) << ionName << "  id = " << std::setw(3) << h1Id << G4endl;
+  //   // Print new titles
+  //   G4cout << " " << std::setw(20) << ionName << "  id = " << std::setw(3) << h1Id << G4endl;
 
-    // Update histogram ids
-    if (!analysisManager->GetH1(h1Id)) continue;
+  //   // Update histogram ids
+  //   if (!analysisManager->GetH1(h1Id)) continue;
 
-    // Skip inactive histograms
-    G4String title = analysisManager->GetH1Title(h1Id);
-    title = ionName + title;
-    analysisManager->SetH1Title(h1Id, title);
-  }
-  G4cout << G4endl;
+  //   // Skip inactive histograms
+  //   G4String title = analysisManager->GetH1Title(h1Id);
+  //   title = ionName + title;
+  //   analysisManager->SetH1Title(h1Id, title);
+  // }
+  // G4cout << G4endl;
 
-  for (G4int ih = HistoManager::kH_nHits + 1; ih < HistoManager::nID + HistoManager::kH_nHits; ih++) {
-    G4double binWidth = analysisManager->GetH1Width(ih);
-    G4double unit = analysisManager->GetH1Unit(ih);
-    G4double fac = (second / (binWidth * unit));
-    analysisManager->ScaleH1(ih, fac);
-  }
+  // for (G4int ih = HistoManager::kH_nHits + 1; ih < HistoManager::nID + HistoManager::kH_nHits; ih++) {
+  //   G4double binWidth = analysisManager->GetH1Width(ih);
+  //   G4double unit = analysisManager->GetH1Unit(ih);
+  //   G4double fac = (second / (binWidth * unit));
+  //   analysisManager->ScaleH1(ih, fac);
+  // }
 
   // Remove all contents in fProcCounter, fCount
   fProcCounter.clear();

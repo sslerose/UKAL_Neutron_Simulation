@@ -1,9 +1,9 @@
 # ---------------------------------------- #
 # Test macro file for activation measurements
 #
-# Places Fe-60 absorber 5 mm from origin and
+# Places Au-197 absorber 1 mm from origin and
 #   bombards with neutrons from SimLiT over
-#   15 minute exposure
+#   8-day exposure (3 half-lives of Au-198)
 # ---------------------------------------- #
 
 # Set verbose levels
@@ -21,14 +21,13 @@
 
 # Set parameters
 /neutronAct/gun/useSimLiT true
-/neutronAct/gun/exposureTime 900 s
-/neutronAct/abs/setAbsorberDistance 5 mm
-/neutronAct/abs/setAbsorberMaterial fe60 27 60 8.451 g/cm3
+/neutronAct/gun/exposureTime 698460 s
+/neutronAct/abs/setAbsorberDistance 1 mm
+/neutronAct/abs/setAbsorberMaterial au197 79 197 19.3 g/cm3
 /neutronAct/setWorldMaterial air
-/neutronAct/det/setDetectorDistance 5 cm
+/neutronAct/det/setDetectorDistance 1 cm
 
-/analysis/h1/set 3 100 0 900 s
-/analysis/setFileName Fe60_Test
+/analysis/setFileName Au197_Test
 
 # Run events
 /run/beamOn 1000000
