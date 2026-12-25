@@ -56,12 +56,6 @@
 // World volume
 constexpr G4double kWorldSize = 2.0 * m;
 
-// Detector assembly volume
-// constexpr G4double kHPGELength = 10.0 * cm;
-// constexpr G4double kHPGEInnerRadius = 1.5 * cm / 2;
-// constexpr G4double kHPGEOuterRadius = 9.0 * cm / 2;
-// constexpr G4double kHPGEBoreDepth = 8.5 * cm;
-
 //========================================================================//
 // Detector component dimensions
 //========================================================================//
@@ -124,9 +118,6 @@ constexpr G4double kMotherROut             = kCryoROut;
 constexpr G4double kInnerStructHalfLength  = kDetCupHalfLength;
 constexpr G4double kInnerStructRIn         = 0.0;
 constexpr G4double kInnerStructROut        = kDetCupROut;
-
-// Distance from the origin to the front face of each detector
-// constexpr G4double kFaceDistance          = 5.0    * cm;
 
 //=========================================================================//
 // Detector component placement

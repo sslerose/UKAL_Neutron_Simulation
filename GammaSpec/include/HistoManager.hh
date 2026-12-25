@@ -65,9 +65,10 @@ class HistoManager
     //========================================================================//
 
     // Column IDs for energy deposition ntuple
-    static constexpr G4int kNT_EnergyDep = 0;   // Energy deposited in the detector (MeV)
-    static constexpr G4int kNT_EDepWeight = 1;   // Weight associated with the energy deposition (for weighted events)
-    static constexpr G4int kNT_EDepTime = 2;        // Global time of the step (us)
+    static constexpr G4int kNT_EnergyDep = 0;
+    static constexpr G4int kNT_EDepWeight = 1;
+    static constexpr G4int kNT_EDepTime = 2;
+    static constexpr G4int kNT_EDepCopyNo = 3;
 
     // Column IDs for emitted particle ntuple
     static constexpr G4int kNT_EmissionPID = 0;
@@ -80,7 +81,6 @@ class HistoManager
     static constexpr G4int kNT_DecayZ = 1;
     static constexpr G4int kNT_DecayA = 2;
     static constexpr G4int kNT_DecayCreatorProcess = 3;
-    // static constexpr G4int kNT_DecayKineticEnergy = 4;
     static constexpr G4int kNT_DecayExcitationEnergy = 4;
     static constexpr G4int kNT_DecayWeight = 5;
     static constexpr G4int kNT_DecayIsStable = 6;

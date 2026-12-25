@@ -56,6 +56,7 @@
 #include "G4SystemOfUnits.hh"
 #include "G4IonTable.hh"
 #include "G4Geantino.hh"
+#include "G4RandomDirection.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
@@ -67,8 +68,8 @@ PrimaryGeneratorAction::PrimaryGeneratorAction()
 
   // Set particle properties
   fParticleGun->SetParticleEnergy(0. * eV);  // Stationary
-  fParticleGun->SetParticlePosition(G4ThreeVector(0., 0., 0.));  // Origin
-  fParticleGun->SetParticleMomentumDirection(G4ThreeVector(0., 0., 1.));  // Along +Z axis
+  fParticleGun->SetParticlePosition(G4ThreeVector(0., 0., 0.)); // Origin
+  fParticleGun->SetParticleMomentumDirection(G4RandomDirection()); // Random direction
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

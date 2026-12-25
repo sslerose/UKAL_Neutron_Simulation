@@ -1,5 +1,23 @@
 //
 // ********************************************************************
+// * Q-SNAC License and Disclaimer                                    *
+// *                                                                  *
+// * This file is part of a Geant4-based simulation of neutron        *
+// * capture experiments via scintillation developed by Sam LeRose    *
+// * under the supervision of Dr. Ruchi Mahajan at the University of  *
+// * Kentucky Accelerator Laboratory.                                 *
+// *                                                                  *
+// * This code is provided under the terms and conditions of the MIT  *
+// * License, a copy of which is available at                         *
+// * https://opensource.org/license/mit .                             *
+// *                                                                  *
+// * Portions of this work are based on existing Geant4 examples and  *
+// * tutorials.  Their respective license and disclaimer statements   *
+// * are included below.                                              *
+// *                                                                  *
+// ********************************************************************
+//
+// ********************************************************************
 // * License and Disclaimer                                           *
 // *                                                                  *
 // * The  Geant4 software  is  copyright of the Copyright Holders  of *
@@ -73,9 +91,13 @@ void SteppingAction::UserSteppingAction(const G4Step* aStep)
   if (edep <= 0.) return;
 
   // Get volume of pre-step point
-  const G4VPhysicalVolume* pv = aStep->GetPreStepPoint()->GetTouchableHandle()->GetVolume();
+  const G4TouchableHandle& touchable = aStep->GetPreStepPoint()->GetTouchableHandle();
+  if (!touchable) return;
+
+  const G4VPhysicalVolume* pv = touchable->GetVolume();
   if (!pv) return;
   G4LogicalVolume* lv = pv->GetLogicalVolume();
+  G4int copyNo = touchable->GetCopyNumber();
 
   // Check if step is in either HPGe
   if (lv != fActiveCrystalLV) return;
@@ -87,6 +109,7 @@ void SteppingAction::UserSteppingAction(const G4Step* aStep)
   analysisManager->FillNtupleDColumn(0, HistoManager::kNT_EnergyDep, edep / MeV);
   analysisManager->FillNtupleDColumn(0, HistoManager::kNT_EDepWeight, weight);
   analysisManager->FillNtupleDColumn(0, HistoManager::kNT_EDepTime, time / microsecond);
+  analysisManager->FillNtupleIColumn(0, HistoManager::kNT_EDepCopyNo, copyNo);
   analysisManager->AddNtupleRow(0);
 }
 

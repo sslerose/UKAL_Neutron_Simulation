@@ -860,6 +860,50 @@ void DetectorConstruction::SetAbsorberRadius(G4double radius)
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 //------------------------------------------------------------------------//
+// Set gold foil thickness
+//------------------------------------------------------------------------//
+void DetectorConstruction::SetGoldThickness(G4double thickness)
+{
+  // Check that geometry has been constructed
+  if (!fAbsorberAssemblyPV) {
+    G4cerr << "Absorber not yet constructed." << G4endl;
+    return;
+  }
+
+  fGoldThickness = thickness;
+
+  // Calculate new absorber assembly parameters
+  G4double absorberAssemblyThickness = fAbsorberThickness + 2 * fGoldThickness; // Length of absorber assembly (absorber + 2 gold foils)
+
+  // Calculate new gold foil displacement within absorber assembly
+  G4double goldDisplacement = (fAbsorberThickness + fGoldThickness) / 2; // Displacement of gold foil from absorber assembly center
+
+  // Update absorber and absorber assembly dimensions and positions
+  fAbsorberTube->SetZHalfLength(fAbsorberThickness / 2);
+  fAbsorberAssemblyTube->SetZHalfLength(absorberAssemblyThickness / 2);
+
+  // Update gold foil positions within absorber assembly
+  fGoldPV[0]->SetTranslation(G4ThreeVector(0, 0, -goldDisplacement));
+  fGoldPV[1]->SetTranslation(G4ThreeVector(0, 0, goldDisplacement));
+
+  // Update gold foil thickness
+  fGoldTube->SetZHalfLength(fGoldThickness / 2);
+
+  G4cout << "New gold thickness: " << G4BestUnit(fGoldThickness, "Length") << G4endl;
+
+  G4RunManager::GetRunManager()->GeometryHasBeenModified();
+
+  // Update visualization (if active)
+  G4VVisManager* visManager = G4VVisManager::GetConcreteInstance();
+  if (visManager) {
+    // Visualization is active - trigger an update
+    G4UImanager::GetUIpointer()->ApplyCommand("/vis/scene/notifyHandlers");
+  }
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+//------------------------------------------------------------------------//
 // Print detector construction parameters
 //------------------------------------------------------------------------//
 void DetectorConstruction::PrintParameters()

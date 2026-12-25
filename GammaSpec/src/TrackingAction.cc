@@ -104,7 +104,7 @@ void TrackingAction::PreUserTrackingAction(const G4Track* track)
   // Get the process that created the track (nullptr for primaries)
   const G4VProcess* creator = track->GetCreatorProcess();
 
-  // Check if the track is a product of a radioactive decay process and has charge < 3
+  // Check if the track is a product of a radioactive decay process and has nuclear charge < 3
   if (creator && creator->GetProcessSubType() == fRadioactiveDecay && charge < 3.){
     analysisManager->FillNtupleIColumn(1, HistoManager::kNT_EmissionPID, pdgCode);
     analysisManager->FillNtupleDColumn(1, HistoManager::kNT_EmEnergy, kineticEnergy);

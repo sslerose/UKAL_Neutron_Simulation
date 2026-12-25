@@ -82,6 +82,7 @@ class DetectorConstruction : public G4VUserDetectorConstruction
     void SetAbsorberMaterial(G4String);
     void SetAbsorberThickness(G4double);
     void SetAbsorberRadius(G4double);
+    void SetGoldThickness(G4double);
 
     // Getters
     const G4VPhysicalVolume* GetWorld() const { return fWorldPV; }
@@ -96,6 +97,7 @@ class DetectorConstruction : public G4VUserDetectorConstruction
     G4Material* GetAbsorberMaterial() const { return fAbsorberMaterial; }
     G4double GetAbsorberThickness() const { return fAbsorberThickness; }
     G4double GetAbsorberRadius() const { return fAbsorberRadius; }
+    G4double GetGoldThickness() const { return fGoldThickness; }
 
   private:
     //========================================================================//
@@ -155,7 +157,7 @@ class DetectorConstruction : public G4VUserDetectorConstruction
     //========================================================================//
 
     // Gold foil
-    G4double fGoldThickness = 0.03 * mm;
+    G4double fGoldThickness = 0.01 * mm;
 
     // Absorber
     G4double fAbsorberThickness = 0.03 * mm;

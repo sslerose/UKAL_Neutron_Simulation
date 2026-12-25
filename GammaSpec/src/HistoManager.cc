@@ -63,11 +63,6 @@ void HistoManager::Book()
 {
   //========================================================================//
   // Create and configure analysis manager
-  //
-  // Key settings:
-  //   - SetDefaultFileType("root"): Output format
-  //   - SetVerboseLevel(1): Print info about analysis operations
-  //   - SetNtupleMerging(true): Combine worker thread ntuples (MT mode)
   //========================================================================//
 
   // Initialize analysis manager
@@ -87,15 +82,16 @@ void HistoManager::Book()
   analysisManager->CreateNtupleDColumn("EnergyDep");  // Column 0: Energy deposited in the detector (MeV)
   analysisManager->CreateNtupleDColumn("Weight");     // Column 1: Weight associated with the energy deposition (for weighted events)
   analysisManager->CreateNtupleDColumn("Time");       // Column 2: Global time of the step (us)
-  analysisManager->FinishNtuple();  // Finalize
+  analysisManager->CreateNtupleIColumn("CopyNo");     // Column 3: Copy number of the volume containing the energy deposit
+  analysisManager->FinishNtuple();
 
   // Emitted particle information (id = 1)
   analysisManager->CreateNtuple("EmittedParticles", "Particles emitted from the sample");
   analysisManager->CreateNtupleIColumn("PID");        // Column 0: Particle ID (PDG code)
-  analysisManager->CreateNtupleDColumn("Energy");     // Column 2: Energy of the emitted particle (MeV)
-  analysisManager->CreateNtupleDColumn("Weight");     // Column 3: Weight associated with the emitted particle (for weighted events)
-  analysisManager->CreateNtupleDColumn("Time");       // Column 4: Global time of the emission (us)
-  analysisManager->FinishNtuple();  // Finalize
+  analysisManager->CreateNtupleDColumn("Energy");     // Column 1: Energy of the emitted particle (MeV)
+  analysisManager->CreateNtupleDColumn("Weight");     // Column 2: Weight associated with the emitted particle (for weighted events)
+  analysisManager->CreateNtupleDColumn("Time");       // Column 3: Global time of the emission (us)
+  analysisManager->FinishNtuple();
 
   // Decay product information (id = 2)
   analysisManager->CreateNtuple("DecayProducts", "Decay products in the sample");
@@ -103,12 +99,12 @@ void HistoManager::Book()
   analysisManager->CreateNtupleIColumn("Z");                // Column 1: Atomic number of the decay product
   analysisManager->CreateNtupleIColumn("A");                // Column 2: Mass number of the decay product
   analysisManager->CreateNtupleSColumn("CreatorProcess");   // Column 3: Name of the process that created the decay product
-  analysisManager->CreateNtupleDColumn("ExcitationEnergy"); // Column 5: Excitation energy of the decay product (MeV)
-  analysisManager->CreateNtupleDColumn("Weight");           // Column 6: Weight associated with the decay product (for weighted events)
-  analysisManager->CreateNtupleIColumn("IsStable");         // Column 7: Flag indicating if the decay product is stable (1 for stable, 0 for unstable)
+  analysisManager->CreateNtupleDColumn("ExcitationEnergy"); // Column 4: Excitation energy of the decay product (MeV)
+  analysisManager->CreateNtupleDColumn("Weight");           // Column 5: Weight associated with the decay product (for weighted events)
+  analysisManager->CreateNtupleIColumn("IsStable");         // Column 6: Flag indicating if the decay product is stable (1 for stable, 0 for unstable)
   analysisManager->CreateNtupleDColumn("TimeBirth");        // Column 7: Global time of the decay product's birth (us)
   analysisManager->CreateNtupleDColumn("TimeDeath");        // Column 8: Global time of the decay product's death (us)
-  analysisManager->FinishNtuple();  // Finalize
+  analysisManager->FinishNtuple();
 
 }
 

@@ -82,6 +82,7 @@ class DetectorMessenger : public G4UImessenger
     G4UIcommand*                fAbsorberMaterialCmd = nullptr;
     G4UIcmdWithADoubleAndUnit*  fAbsorberThicknessCmd = nullptr;
     G4UIcmdWithADoubleAndUnit*  fAbsorberRadiusCmd = nullptr;
+    G4UIcmdWithADoubleAndUnit*  fGoldFoilThicknessCmd = nullptr;
 };
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

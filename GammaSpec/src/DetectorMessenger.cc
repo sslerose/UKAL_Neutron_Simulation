@@ -212,7 +212,7 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   // Absorber thickness
   //========================================================================//
   fAbsorberThicknessCmd = new G4UIcmdWithADoubleAndUnit("/gammaSpec/abs/setAbsorberThickness", this);
-  fAbsorberThicknessCmd->SetGuidance("Set thickness of the absorber in micrometers.");
+  fAbsorberThicknessCmd->SetGuidance("Set thickness of the absorber.");
   fAbsorberThicknessCmd->SetParameterName("thickness", false);
   fAbsorberThicknessCmd->SetRange("thickness > 0");
   fAbsorberThicknessCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
@@ -222,10 +222,20 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   // Absorber radius
   //========================================================================//
   fAbsorberRadiusCmd = new G4UIcmdWithADoubleAndUnit("/gammaSpec/abs/setAbsorberRadius", this);
-  fAbsorberRadiusCmd->SetGuidance("Set radius of the absorber in micrometers.");
+  fAbsorberRadiusCmd->SetGuidance("Set radius of the absorber.");
   fAbsorberRadiusCmd->SetParameterName("radius", false);
   fAbsorberRadiusCmd->SetRange("radius > 0");
   fAbsorberRadiusCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+
+
+  //========================================================================//
+  // Gold foil thickness
+  //========================================================================//
+  fGoldFoilThicknessCmd = new G4UIcmdWithADoubleAndUnit("/gammaSpec/abs/setGoldFoilThickness", this);
+  fGoldFoilThicknessCmd->SetGuidance("Set thickness of the gold foil.");
+  fGoldFoilThicknessCmd->SetParameterName("thickness", false);
+  fGoldFoilThicknessCmd->SetRange("thickness > 0");
+  fGoldFoilThicknessCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -242,6 +252,7 @@ DetectorMessenger::~DetectorMessenger()
   delete fAbsorberMaterialCmd;
   delete fAbsorberThicknessCmd;
   delete fAbsorberRadiusCmd;
+  delete fGoldFoilThicknessCmd;
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -304,6 +315,11 @@ void DetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
   // Absorber radius
   if (command == fAbsorberRadiusCmd) {
     fDetector->SetAbsorberRadius(fAbsorberRadiusCmd->GetNewDoubleValue(newValue));
+  }
+
+  // Gold foil thickness
+  if (command == fGoldFoilThicknessCmd) {
+    fDetector->SetGoldThickness(fGoldFoilThicknessCmd->GetNewDoubleValue(newValue));
   }
 }
 

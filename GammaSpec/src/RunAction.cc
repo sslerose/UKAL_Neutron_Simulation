@@ -107,41 +107,21 @@ void RunAction::BeginOfRunAction(const G4Run* run)
 
 void RunAction::EndOfRunAction(const G4Run*)
 {
-  // Print neutron transport statistics (from Hadr04 Run class)
-  if (isMaster) fRun->EndOfRun();
+  // End run and print summary information
+  if (isMaster) {
+    fRun->EndOfRun();
+    fDetector->PrintParameters();
 
-  // Print detector analysis statistics
-  auto analysisManager = G4AnalysisManager::Instance();
-  if (analysisManager->IsOpenFile()) {
-    if (isMaster) {
-      fDetector->PrintParameters();
-
-      G4cout << G4endl;
-      G4cout << "============================================================" << G4endl;
-      G4cout << "                       End of Run Action                    " << G4endl;
-      G4cout << "============================================================" << G4endl;
-
-    //   // Source statistics
-    //   G4cout << "Neutron Source:" << G4endl;
-    //   G4cout << "  Mode: "
-    //          << (PrimaryGeneratorConfig::Instance()->GetUseSimLiT() ? "SimLiT" : "Particle Gun")
-    //          << G4endl;
-    //   G4cout << "  Total neutrons generated: " << analysisManager->GetH1(0)->entries() << G4endl;
-    //   if (analysisManager->GetH1(0)->entries() > 0) {
-    //     G4cout << "  Energy: mean = " << analysisManager->GetH1(0)->mean()
-    //           << " keV, RMS = " << analysisManager->GetH1(0)->rms() << " keV" << G4endl;
-    //   }
-    //   if (analysisManager->GetH1(1)->entries() > 0) {
-    //     G4cout << "  Angle:  mean = " << analysisManager->GetH1(1)->mean()
-    //           << " deg, RMS = " << analysisManager->GetH1(1)->rms() << " deg" << G4endl;
-    //   }
-    }
-
-
-    // Save histograms and ntuple
-    analysisManager->Write();
-    analysisManager->CloseFile(false);
+    G4cout << G4endl;
+    G4cout << "============================================================" << G4endl;
+    G4cout << "                       End of Run Action                    " << G4endl;
+    G4cout << "============================================================" << G4endl;
   }
+
+  // Save ntuples and close output
+  auto analysisManager = G4AnalysisManager::Instance();
+  analysisManager->Write();
+  analysisManager->CloseFile();
 
   // Reset progress tracking and show random number engine status
   if (isMaster) {
