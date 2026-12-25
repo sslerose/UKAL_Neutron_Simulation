@@ -211,6 +211,7 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   //========================================================================//
   // Absorber thickness
   //========================================================================//
+
   fAbsorberThicknessCmd = new G4UIcmdWithADoubleAndUnit("/gammaSpec/abs/setAbsorberThickness", this);
   fAbsorberThicknessCmd->SetGuidance("Set thickness of the absorber.");
   fAbsorberThicknessCmd->SetParameterName("thickness", false);
@@ -221,6 +222,7 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   //========================================================================//
   // Absorber radius
   //========================================================================//
+
   fAbsorberRadiusCmd = new G4UIcmdWithADoubleAndUnit("/gammaSpec/abs/setAbsorberRadius", this);
   fAbsorberRadiusCmd->SetGuidance("Set radius of the absorber.");
   fAbsorberRadiusCmd->SetParameterName("radius", false);
@@ -231,6 +233,7 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det) : fDetector(Det)
   //========================================================================//
   // Gold foil thickness
   //========================================================================//
+  
   fGoldFoilThicknessCmd = new G4UIcmdWithADoubleAndUnit("/gammaSpec/abs/setGoldFoilThickness", this);
   fGoldFoilThicknessCmd->SetGuidance("Set thickness of the gold foil.");
   fGoldFoilThicknessCmd->SetParameterName("thickness", false);
